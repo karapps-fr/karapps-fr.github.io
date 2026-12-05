@@ -2,8 +2,8 @@
 
 Les applis de Jérôme, accessibles depuis n'importe quel PC.
 
-- **Site (verrouillé par mot de passe maître)** : https://jbazin77.github.io/karapps
-- **Installer Karapps sur un PC Windows** : [karapps-installation.exe](https://github.com/jbazin77/karapps/releases/latest/download/karapps-installation.exe)
+- **Site (verrouillé par mot de passe maître)** : https://karapps-fr.github.io
+- **Installer Karapps sur un PC Windows** : [karapps-installation.exe](https://github.com/karapps-fr/karapps-fr.github.io/releases/latest/download/karapps-installation.exe)
   (choix de l'emplacement, puis des applis à installer)
 
 ## Partager une seule appli
@@ -11,11 +11,11 @@ Chaque appli a sa page publique, avec son propre installeur :
 
 | Appli | Lien à envoyer |
 |---|---|
-| Téléchargeur de vidéos | https://jbazin77.github.io/karapps/telechargeur-videos/ |
-| Enlève voix | https://jbazin77.github.io/karapps/enleve-voix/ |
-| Trouve Caméra | https://jbazin77.github.io/karapps/trouve-camera/ |
-| Karash Boost | https://jbazin77.github.io/karapps/karash-boost/ |
-| Maison 3D (dans le navigateur) | https://jbazin77.github.io/karapps/maison-3d/ |
+| Téléchargeur de vidéos | https://karapps-fr.github.io/telechargeur-videos/ |
+| Enlève voix | https://karapps-fr.github.io/enleve-voix/ |
+| Trouve Caméra | https://karapps-fr.github.io/trouve-camera/ |
+| Karash Boost | https://karapps-fr.github.io/karash-boost/ |
+| Maison 3D (dans le navigateur) | https://karapps-fr.github.io/maison-3d/ |
 
 Dans le lanceur : clic droit sur une tuile → « Copier le lien de partage ».
 Sur le site : bouton « Partager » de la tuile.
@@ -53,6 +53,8 @@ Sur le site : bouton « Partager » de la tuile.
 | `outils/` | `publier.py` (publication) et `coffre.pyw` (mot de passe maître) |
 
 ## Historique des versions
+- **2.0.1 — 05/12/2026** : nouvelle adresse https://karapps-fr.github.io (organisation GitHub « karapps-fr » ;
+  le nom « karapps » était déjà pris). Réinstaller le lanceur sur les PC déjà équipés.
 - **2.0 — 05/12/2026** : création de Karapps. Lanceur verrouillé par mot de passe maître, site github.io,
   installeur complet avec choix de l'emplacement et des applis, un installeur par appli pour le partage,
   mises à jour depuis le lanceur. Remplace l'ancien lanceur « Mes applis » 1.0 (`D:\Claude\Lanceur`).

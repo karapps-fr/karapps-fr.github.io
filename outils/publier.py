@@ -39,7 +39,7 @@ def lancer(commande, **options):
 
 
 def lire_catalogue():
-    with open(os.path.join(RACINE, "catalogue.json"), encoding="utf-8") as f:
+    with open(os.path.join(RACINE, "catalogue.json"), encoding="utf-8-sig") as f:
         return json.load(f)
 
 
@@ -79,7 +79,7 @@ AppName=__NOM__
 AppVersion=__VERSION__
 AppVerName=__NOM__ __VERSION__
 AppPublisher=Karapps
-AppPublisherURL=https://jbazin77.github.io/karapps
+AppPublisherURL=https://karapps-fr.github.io
 DefaultDirName={sd}\Karapps\__DOSSIER__
 DisableDirPage=no
 UsePreviousAppDir=yes

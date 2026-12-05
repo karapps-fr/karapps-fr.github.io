@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Karapps : le lanceur de toutes les applis de Jérôme, verrouillé par mot de passe maître.
 
-- Les applis publiques viennent du catalogue en ligne (jbazin77.github.io/karapps/catalogue.json).
+- Les applis publiques viennent du catalogue en ligne (karapps-fr.github.io/catalogue.json).
 - Les applis privées sont dans le coffre chiffré (coffre.json), lisible seulement avec le mot de passe.
 - Une appli Windows absente du PC propose « Installer » ; une appli plus ancienne que le
   catalogue propose « Mettre à jour ».
@@ -23,9 +23,9 @@ DOSSIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, DOSSIER)
 import coffre  # noqa: E402
 
-VERSION = "2.0"
-SITE = "https://jbazin77.github.io/karapps"
-TELECHARGEMENTS = "https://github.com/jbazin77/karapps/releases/latest/download/"
+VERSION = "2.0.1"
+SITE = "https://karapps-fr.github.io"
+TELECHARGEMENTS = "https://github.com/karapps-fr/karapps-fr.github.io/releases/latest/download/"
 RACINE = os.path.dirname(DOSSIER)  # dossier choisi à l'installation (ex. C:\Karapps)
 CACHE = coffre.DOSSIER_LOCAL
 FICHIER_ICONE = os.path.join(DOSSIER, "karapps.ico")
