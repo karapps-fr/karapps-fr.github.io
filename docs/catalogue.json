@@ -65,6 +65,15 @@
    "couleur": "#2f9e44",
    "version": "1.0",
    "genre": "web"
+  },
+  {
+   "id": "beatlab",
+   "nom": "BeatLab",
+   "description": "Studio de beatmaking Hip-Hop, Dubstep, Électro : plus de 190 sons, séquenceur, pads clavier, export WAV. S'utilise directement dans le navigateur.",
+   "icone": "BL",
+   "couleur": "#5c940d",
+   "version": "1.0",
+   "genre": "web"
   }
  ]
 }

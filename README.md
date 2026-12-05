@@ -16,6 +16,7 @@ Chaque appli a sa page publique, avec son propre installeur :
 | Trouve Caméra | https://karapps-fr.github.io/trouve-camera/ |
 | Karash Boost | https://karapps-fr.github.io/karash-boost/ |
 | Maison 3D (dans le navigateur) | https://karapps-fr.github.io/maison-3d/ |
+| BeatLab (dans le navigateur) | https://karapps-fr.github.io/beatlab/ |
 
 Dans le lanceur : clic droit sur une tuile → « Copier le lien de partage ».
 Sur le site : bouton « Partager » de la tuile.
@@ -53,6 +54,7 @@ Sur le site : bouton « Partager » de la tuile.
 | `outils/` | `publier.py` (publication) et `coffre.pyw` (mot de passe maître) |
 
 ## Historique des versions
+- **05/12/2026** : BeatLab devient une appli publique (page dans le navigateur, export WAV direct).
 - **2.0.1 — 05/12/2026** : nouvelle adresse https://karapps-fr.github.io (organisation GitHub « karapps-fr » ;
   le nom « karapps » était déjà pris). Réinstaller le lanceur sur les PC déjà équipés.
 - **2.0 — 05/12/2026** : création de Karapps. Lanceur verrouillé par mot de passe maître, site github.io,
