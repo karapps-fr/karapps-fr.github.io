@@ -1,44 +1,44 @@
 {
-  "_aide": "Catalogue PUBLIC des applis Karapps (visible par tous). Les applis privÃ©es sont dans prive/prive.json, chiffrÃ© dans docs/coffre.json. Pour ajouter une appli : copier un bloc, changer les valeurs, puis lancer outils/publier.py. IncrÃ©menter Â« version Â» Ã  chaque nouvelle version d'une appli.",
+  "_aide": "Catalogue PUBLIC des applis Karapps (visible par tous). Les applis privées sont dans prive/prive.json, chiffré dans docs/coffre.json. Pour ajouter une appli : copier un bloc, changer les valeurs, puis lancer outils/publier.py. Incrémenter « version » à chaque nouvelle version d'une appli.",
   "site": "https://karapps-fr.github.io",
   "depot": "karapps-fr/karapps-fr.github.io",
   "version_karapps": "2.0.1",
   "applis": [
     {
       "id": "telechargeur-videos",
-      "nom": "TÃ©lÃ©chargeur de vidÃ©os",
-      "description": "TÃ©lÃ©charger une vidÃ©o (YouTube, TikTok, Facebookâ€¦ plus de 1 800 sites) en MP4 et/ou MP3, avec un bouton Chrome.",
+      "nom": "Téléchargeur de vidéos",
+      "description": "Télécharger une vidéo (YouTube, TikTok, Facebook… plus de 1 800 sites) en MP4 et/ou MP3, avec un bouton Chrome.",
       "icone": "TV",
       "couleur": "#d9480f",
       "version": "1.2",
       "genre": "windows",
       "source": "D:\\Claude\\TelechargeurVideos",
-      "exclure": ["env", "TÃ©lÃ©chargements", "__pycache__", "service.log"],
+      "exclure": ["env", "Téléchargements", "__pycache__", "service.log"],
       "installation": "installer.bat",
       "icone_windows": 116,
       "lancer": {"programme": "env\\Scripts\\pythonw.exe", "arguments": "telechargeur.pyw"},
-      "raccourci_demarrage": {"nom": "Service TÃ©lÃ©chargeur de vidÃ©os", "programme": "env\\Scripts\\pythonw.exe", "arguments": "service.pyw", "question": "Lancer le service du bouton Chrome avec Windows"},
-      "taille": "environ 300 Mo une fois installÃ©"
+      "raccourci_demarrage": {"nom": "Service Téléchargeur de vidéos", "programme": "env\\Scripts\\pythonw.exe", "arguments": "service.pyw", "question": "Lancer le service du bouton Chrome avec Windows"},
+      "taille": "environ 300 Mo une fois installé"
     },
     {
       "id": "enleve-voix",
-      "nom": "EnlÃ¨ve voix",
-      "description": "SÃ©parer la voix et la musique d'une chanson (fichier ou lien) grÃ¢ce Ã  l'IA Demucs : karaokÃ©, a cappella, vidÃ©o sans voix.",
+      "nom": "Enlève voix",
+      "description": "Séparer la voix et la musique d'une chanson (fichier ou lien) grâce à l'IA Demucs : karaoké, a cappella, vidéo sans voix.",
       "icone": "EV",
       "couleur": "#0c8599",
       "version": "1.0",
       "genre": "windows",
       "source": "D:\\Claude\\EnleveVoix",
-      "exclure": ["env", "modeles", "RÃ©sultats", "__pycache__"],
+      "exclure": ["env", "modeles", "Résultats", "__pycache__"],
       "installation": "installer.bat",
       "icone_windows": 168,
       "lancer": {"programme": "env\\Scripts\\pythonw.exe", "arguments": "enleve_voix.pyw"},
-      "taille": "environ 4 Go une fois installÃ© (PyTorch)"
+      "taille": "environ 4 Go une fois installé (PyTorch)"
     },
     {
       "id": "trouve-camera",
-      "nom": "Trouve CamÃ©ra",
-      "description": "Retrouver l'adresse IP d'une camÃ©ra (Hikvision, Dahua, Axisâ€¦) ou d'une antenne radio branchÃ©e au PC.",
+      "nom": "Trouve Caméra",
+      "description": "Retrouver l'adresse IP d'une caméra (Hikvision, Dahua, Axis…) ou d'une antenne radio branchée au PC.",
       "icone": "TC",
       "couleur": "#1971c2",
       "version": "1.0",
@@ -46,7 +46,7 @@
       "source": "D:\\Claude\\TrouveCamera",
       "exclure": ["Resultats"],
       "lancer": {"fichier": "Trouve Camera - Fenetre.bat"},
-      "raccourcis_en_plus": [{"nom": "Trouve CamÃ©ra (texte)", "fichier": "Trouve Camera - Texte.bat"}],
+      "raccourcis_en_plus": [{"nom": "Trouve Caméra (texte)", "fichier": "Trouve Camera - Texte.bat"}],
       "taille": "moins de 1 Mo"
     },
     {
@@ -65,7 +65,7 @@
     {
       "id": "maison-3d",
       "nom": "Maison 3D",
-      "description": "Dessiner une maison en 3D : murs, toit, rampants, niveaux dÃ©calÃ©s. S'utilise directement dans le navigateur.",
+      "description": "Dessiner une maison en 3D : murs, toit, rampants, niveaux décalés. S'utilise directement dans le navigateur.",
       "icone": "3D",
       "couleur": "#2f9e44",
       "version": "1.0",

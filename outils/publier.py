@@ -318,10 +318,35 @@ def envoyer(catalogue, avec_installeurs):
     print("\nSite : %s (mis à jour en 1 à 2 minutes)" % catalogue["site"])
 
 
+EXTENSIONS_INTERDITES = (".mp4", ".mp3", ".wav", ".mkv", ".webm", ".m4a", ".flac", ".mov", ".avi",
+                         ".jpg", ".jpeg", ".png", ".log")
+TAILLE_MAX_MO = {"karash-boost-installation.exe": 120}  # les autres installeurs : 20 Mo maximum
+
+
+def garde_fou_fichiers():
+    """Refuse de publier si des fichiers personnels (vidéos, sons, photos) se sont glissés dans apps\\."""
+    trouves = []
+    for dossier, _, fichiers in os.walk(os.path.join(RACINE, "apps")):
+        for nom in fichiers:
+            if nom.lower().endswith(EXTENSIONS_INTERDITES) and "extension" not in dossier.split(os.sep)[-1:]:
+                trouves.append(os.path.join(dossier, nom))
+    if trouves:
+        raise SystemExit("ARRÊT : fichiers personnels trouvés dans apps\\, rien n'est publié :\n  "
+                         + "\n  ".join(trouves[:20]))
+
+
+def garde_fou_tailles():
+    for nom in os.listdir(BUILD):
+        taille = os.path.getsize(os.path.join(BUILD, nom)) / 1e6
+        if taille > TAILLE_MAX_MO.get(nom, 20):
+            raise SystemExit("ARRÊT : %s fait %.0f Mo, c'est anormal. Rien n'est publié." % (nom, taille))
+
+
 def main():
     arguments = sys.argv[1:]
     catalogue = lire_catalogue()
     copier_applis(catalogue)
+    garde_fou_fichiers()
     generer_site(catalogue)
     if not os.path.exists(os.path.join(DOCS, "coffre.json")):
         print("\nAttention : docs\\coffre.json n'existe pas encore. Lancer outils\\coffre.pyw pour choisir "
@@ -329,6 +354,7 @@ def main():
     installeurs = "--site" not in arguments
     if installeurs:
         fabriquer_installeurs(catalogue)
+        garde_fou_tailles()
     if "--local" not in arguments:
         envoyer(catalogue, installeurs)
     print("\nTerminé.")

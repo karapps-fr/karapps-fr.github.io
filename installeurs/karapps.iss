@@ -29,9 +29,9 @@ Name: "perso"; Description: "Choisir les applis"; Flags: iscustom
 
 [Components]
 Name: "lanceur"; Description: "Lanceur Karapps (obligatoire)"; Types: perso; Flags: fixed
-Name: "telechargeur_videos"; Description: "TÃ©lÃ©chargeur de vidÃ©os — environ 300 Mo une fois installÃ©"
-Name: "enleve_voix"; Description: "EnlÃ¨ve voix — environ 4 Go une fois installÃ© (PyTorch)"
-Name: "trouve_camera"; Description: "Trouve CamÃ©ra — moins de 1 Mo"
+Name: "telechargeur_videos"; Description: "Téléchargeur de vidéos — environ 300 Mo une fois installé"
+Name: "enleve_voix"; Description: "Enlève voix — environ 4 Go une fois installé (PyTorch)"
+Name: "trouve_camera"; Description: "Trouve Caméra — moins de 1 Mo"
 Name: "karash_boost"; Description: "Karash Boost — environ 70 Mo"
 
 [Tasks]
@@ -107,15 +107,15 @@ var Code: Integer;
 begin
   if CurStep <> ssPostInstall then exit;
   if WizardIsComponentSelected('telechargeur_videos') then begin
-    WizardForm.StatusLabel.Caption := 'Installation de TÃ©lÃ©chargeur de vidÃ©os…';
+    WizardForm.StatusLabel.Caption := 'Installation de Téléchargeur de vidéos…';
     ShellExec('', ExpandConstant('{tmp}\telechargeur-videos-installation.exe'), '/SILENT /SUPPRESSMSGBOXES /DIR="' + ExpandConstant('{app}\telechargeur-videos') + '"', '', SW_SHOW, ewWaitUntilTerminated, Code);
   end;
   if WizardIsComponentSelected('enleve_voix') then begin
-    WizardForm.StatusLabel.Caption := 'Installation de EnlÃ¨ve voix…';
+    WizardForm.StatusLabel.Caption := 'Installation de Enlève voix…';
     ShellExec('', ExpandConstant('{tmp}\enleve-voix-installation.exe'), '/SILENT /SUPPRESSMSGBOXES /DIR="' + ExpandConstant('{app}\enleve-voix') + '"', '', SW_SHOW, ewWaitUntilTerminated, Code);
   end;
   if WizardIsComponentSelected('trouve_camera') then begin
-    WizardForm.StatusLabel.Caption := 'Installation de Trouve CamÃ©ra…';
+    WizardForm.StatusLabel.Caption := 'Installation de Trouve Caméra…';
     ShellExec('', ExpandConstant('{tmp}\trouve-camera-installation.exe'), '/SILENT /SUPPRESSMSGBOXES /DIR="' + ExpandConstant('{app}\trouve-camera') + '"', '', SW_SHOW, ewWaitUntilTerminated, Code);
   end;
   if WizardIsComponentSelected('karash_boost') then begin
