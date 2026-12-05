@@ -1,0 +1,70 @@
+{
+ "version_karapps": "2.0",
+ "depot": "jbazin77/karapps",
+ "applis": [
+  {
+   "id": "telechargeur-videos",
+   "nom": "Téléchargeur de vidéos",
+   "description": "Télécharger une vidéo (YouTube, TikTok, Facebook… plus de 1 800 sites) en MP4 et/ou MP3, avec un bouton Chrome.",
+   "icone": "TV",
+   "couleur": "#d9480f",
+   "version": "1.2",
+   "genre": "windows",
+   "lancer": {
+    "programme": "env\\Scripts\\pythonw.exe",
+    "arguments": "telechargeur.pyw"
+   },
+   "taille": "environ 300 Mo une fois installé"
+  },
+  {
+   "id": "enleve-voix",
+   "nom": "Enlève voix",
+   "description": "Séparer la voix et la musique d'une chanson (fichier ou lien) grâce à l'IA Demucs : karaoké, a cappella, vidéo sans voix.",
+   "icone": "EV",
+   "couleur": "#0c8599",
+   "version": "1.0",
+   "genre": "windows",
+   "lancer": {
+    "programme": "env\\Scripts\\pythonw.exe",
+    "arguments": "enleve_voix.pyw"
+   },
+   "taille": "environ 4 Go une fois installé (PyTorch)"
+  },
+  {
+   "id": "trouve-camera",
+   "nom": "Trouve Caméra",
+   "description": "Retrouver l'adresse IP d'une caméra (Hikvision, Dahua, Axis…) ou d'une antenne radio branchée au PC.",
+   "icone": "TC",
+   "couleur": "#1971c2",
+   "version": "1.0",
+   "genre": "windows",
+   "lancer": {
+    "fichier": "Trouve Camera - Fenetre.bat"
+   },
+   "taille": "moins de 1 Mo"
+  },
+  {
+   "id": "karash-boost",
+   "nom": "Karash Boost",
+   "description": "Optimiser le PC pour le jeu en streaming (Moonlight, Xbox Cloud).",
+   "icone": "KB",
+   "couleur": "#7048e8",
+   "version": "1.0.7",
+   "genre": "windows-externe",
+   "inno_appid": "{6B1E2F4A-8C3D-4E5F-9A7B-2C4D6E8F0A1B}",
+   "lancer": {
+    "chemin": "%ProgramFiles%\\Karash Boost\\KarashBoost.exe"
+   },
+   "taille": "environ 70 Mo"
+  },
+  {
+   "id": "maison-3d",
+   "nom": "Maison 3D",
+   "description": "Dessiner une maison en 3D : murs, toit, rampants, niveaux décalés. S'utilise directement dans le navigateur.",
+   "icone": "3D",
+   "couleur": "#2f9e44",
+   "version": "1.0",
+   "genre": "web"
+  }
+ ]
+}

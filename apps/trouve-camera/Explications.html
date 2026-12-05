@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>Trouve Caméra : explications</title>
+<style>
+body{font-family:"Segoe UI",Arial,sans-serif;margin:0;padding:20px 28px 40px;color:#1d2433;background:#fff;font-size:15px;line-height:1.55;max-width:980px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:18px;margin:28px 0 8px;padding-bottom:4px;border-bottom:2px solid #e4e7ec;color:#0b63c9}
+h3{font-size:15px;margin:16px 0 4px}
+.intro{color:#556;margin-bottom:10px}
+ol,ul{margin:6px 0 6px 22px;padding:0} li{margin:3px 0}
+table{border-collapse:collapse;width:100%;margin:6px 0}
+th,td{border:1px solid #e4e7ec;padding:6px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:#eef1f5}
+code{background:#eef1f5;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:13px}
+.cadre{background:#f3f7fd;border-left:4px solid #0b63c9;padding:8px 14px;margin:10px 0}
+.attention{background:#fff4d6;border-left:4px solid #d99a00;padding:8px 14px;margin:10px 0}
+.jaune{background:#fff4d6;padding:1px 6px}
+</style></head><body>
+
+<h1>Trouve Caméra : explications</h1>
+<div class="intro">Retrouve l'adresse IP d'une caméra ou d'une antenne radio déjà configurée dont on ne connaît pas l'adresse, même si elle est réglée sur une autre plage que ton PC.</div>
+
+<h2>Utilisation en 4 étapes</h2>
+<ol>
+<li><b>Branche ton PC</b> sur le même réseau que la caméra : même switch, ou directement sur la caméra avec un injecteur PoE. <b>En câble de préférence</b> : en Wi-Fi, tu ne vois souvent pas les caméras.</li>
+<li>Clique sur <b>« Recherche rapide »</b>. Ça dure environ 20 secondes.</li>
+<li>Les caméras trouvées s'affichent dans l'onglet <b>Caméras</b>. <b>Double-clique</b> sur une ligne pour ouvrir la page web de la caméra.</li>
+<li>Si la ligne est <span class="jaune">en jaune</span>, la caméra est sur une autre plage que ton PC : clique sur <b>« Mettre mon PC dans sa plage »</b>, puis à la fin sur <b>« Remettre mon PC comme avant »</b>.</li>
+</ol>
+<div class="cadre">Si rien n'apparaît : branche le PC <b>directement sur la caméra</b>, lance le <b>Mode écoute</b>, puis <b>débranche et rebranche la caméra</b>.</div>
+
+<h2>Les boutons</h2>
+<table>
+<tr><th style="width:250px">Bouton</th><th>Ce qu'il fait</th></tr>
+<tr><td><b>Recherche rapide</b></td><td>Interroge le réseau de toutes les façons possibles (voir plus bas) pendant environ 20 secondes, puis affiche le résultat.</td></tr>
+<tr><td><b>Mode écoute (3 min)</b></td><td>Fait la même recherche, puis reste à l'écoute 3 minutes. Pendant ce temps, débranche la caméra 10 secondes et rebranche-la : en démarrant, beaucoup de caméras <b>s'annoncent toutes seules</b> sur le réseau, ce qui permet d'attraper celles qui ne répondent pas à la recherche normale. Les caméras s'affichent dès qu'elles sont vues.</td></tr>
+<tr><td><b>Arrêter</b></td><td>Termine la recherche ou l'écoute tout de suite et affiche ce qui a été trouvé.</td></tr>
+<tr><td><b>Rapport</b></td><td>Ouvre le compte rendu de la dernière recherche dans le navigateur. Tu peux l'imprimer ou le garder pour le dossier du client.</td></tr>
+<tr><td><b>Historique</b></td><td>Ouvre le dossier <code>Resultats</code>, où chaque recherche est gardée avec sa date et son heure.</td></tr>
+<tr><td><b>Mettre mon PC dans sa plage</b></td><td>Pour une caméra <span class="jaune">en jaune</span> (sélectionne-la d'abord) : donne à ton PC une adresse fixe dans la même plage qu'elle, puis ouvre sa page web. L'ancien réglage du PC est gardé en mémoire.</td></tr>
+<tr><td><b>Remettre mon PC comme avant</b></td><td>Remet ta carte réseau comme elle était : automatique (DHCP) ou ancienne adresse fixe. <b>À faire à la fin de chaque intervention.</b> Si tu fermes la fenêtre sans l'avoir fait, elle te le propose.</td></tr>
+<tr><td><b>Axis : donner une IP</b></td><td>Donne une nouvelle adresse à une caméra Axis à partir de son <b>n° de série</b>, sans connaître son adresse actuelle (méthode ARP/Ping d'Axis, voir plus bas).</td></tr>
+</table>
+<p>Avec un <b>clic droit</b> sur une caméra, tu peux aussi ouvrir sa page web, copier son adresse IP ou mettre ton PC dans sa plage.</p>
+
+<h2>Les colonnes du tableau</h2>
+<table>
+<tr><th style="width:170px">Colonne</th><th>Signification</th></tr>
+<tr><td><b>Adresse IP</b></td><td>L'adresse de la caméra, celle que tu cherches.</td></tr>
+<tr><td><b>Marque</b></td><td>Donnée par la caméra elle-même, ou devinée d'après le début de son adresse MAC (chaque fabricant a ses propres préfixes).</td></tr>
+<tr><td><b>Modèle / nom</b></td><td>Référence du modèle (ex. DS-2CD2143G0-I) et/ou nom donné à la caméra par l'installateur.</td></tr>
+<tr><td><b>N° de série</b></td><td>Donné par les caméras Hikvision et Dahua. Utile pour la garantie ou le SAV.</td></tr>
+<tr><td><b>Adresse MAC</b></td><td>L'identifiant matériel unique de la caméra (aussi sur l'étiquette collée dessus). Pratique pour être sûr que c'est la bonne caméra.</td></tr>
+<tr><td><b>Masque / Passerelle</b></td><td>Les réglages réseau de la caméra. La passerelle indique souvent sur quel réseau elle était installée.</td></tr>
+<tr><td><b>Ports ouverts</b></td><td><code>80</code> = page web, <code>443</code> = page web sécurisée, <code>554</code> = flux vidéo (RTSP), <code>8000</code> = logiciel Hikvision, <code>37777</code> = logiciel Dahua. Les ports ne sont testés que pour les appareils de la plage du PC.</td></tr>
+<tr><td><b>Trouvée par</b></td><td>La méthode qui a trouvé la caméra (voir plus bas).</td></tr>
+<tr><td><b>À savoir</b></td><td>Les points importants : caméra hors de ta plage (avec l'adresse à donner au PC), caméra Hikvision <b>non activée</b> (il faut lui créer un mot de passe), version du firmware.</td></tr>
+</table>
+<p>Une ligne <span class="jaune">en jaune</span> demande une action : caméra hors de la plage du PC, ou remarque importante.</p>
+
+<h2>Comment l'outil cherche</h2>
+<p>Il fait 4 recherches à la fois, parce qu'aucune méthode ne trouve toutes les caméras :</p>
+<table>
+<tr><th style="width:120px">Méthode</th><th>Ce qu'elle fait</th><th style="width:270px">Trouve une caméra d'une autre plage ?</th></tr>
+<tr><td><b>ONVIF</b></td><td>La norme commune à presque toutes les caméras IP. L'outil envoie à tout le réseau « Quelles caméras sont là ? » et elles répondent avec leur adresse, leur modèle et leur nom.</td><td>Souvent, et <b>toujours en mode écoute</b> : en démarrant, la caméra annonce son adresse.</td></tr>
+<tr><td><b>SADP</b></td><td>La méthode propre à Hikvision (la même que leur logiciel SADP). Donne aussi le numéro de série, le firmware et l'état d'activation.</td><td><b>Oui.</b> Fonctionne aussi avec les marques qui utilisent du matériel Hikvision (HiLook, Ezviz…).</td></tr>
+<tr><td><b>Dahua</b></td><td>La méthode propre à Dahua (la même que leur logiciel ConfigTool).</td><td><b>Oui.</b> Fonctionne aussi avec les marques qui utilisent du matériel Dahua.</td></tr>
+<tr><td><b>Bonjour</b></td><td>La méthode des caméras <b>Axis</b> (la même que AXIS IP Utility). Donne le modèle et le n° de série.</td><td><b>Oui.</b> Donne aussi la 2<sup>e</sup> adresse de la caméra (169.254.x.x) quand elle en a une.</td></tr>
+<tr><td><b>Ubiquiti</b></td><td>La méthode des antennes Ubiquiti (airMAX, LiteBeam, NanoStation, PowerBeam…), comme leur outil « Device Discovery ». Donne le modèle, le nom de l'antenne et le firmware.</td><td>Souvent.</td></tr>
+<tr><td><b>MikroTik</b></td><td>Les appareils MikroTik s'annoncent tout seuls toutes les minutes (comme dans Winbox). Donne le modèle, le nom et la version.</td><td><b>Oui</b>, en laissant tourner le mode écoute au moins 1 minute.</td></tr>
+<tr><td><b>Réseau</b></td><td>Interroge une par une toutes les adresses de la plage du PC, puis reconnaît les caméras à leur adresse MAC ou à leurs ports vidéo.</td><td>Non : uniquement la plage du PC. Mais ça trouve les caméras dont ONVIF est désactivé.</td></tr>
+<tr><td><b>UPnP</b></td><td>Les appareils qui se présentent sur le réseau (caméras, enregistreurs, mais aussi box, TV, imprimantes…). L'outil lit leur fiche : fabricant, modèle exact, n° de série.</td><td>Non.</td></tr>
+</table>
+<div class="cadre"><b>Pourquoi une caméra peut être « hors plage » :</b> ton PC ne parle directement qu'aux adresses de sa plage (par exemple 192.168.0.1 à 192.168.0.254). Une caméra réglée en 192.168.1.64 est bien sur le même câble, mais le PC ne peut pas ouvrir sa page. Les recherches SADP, Dahua et ONVIF arrivent quand même à la voir, et le bouton « Mettre mon PC dans sa plage » règle ce problème.</div>
+
+<h2>Que faire si…</h2>
+<h3>… aucune caméra n'apparaît</h3>
+<ol>
+<li>Vérifie que le PC est <b>en câble</b> et que la caméra est bien alimentée : voyant de l'injecteur ou du switch PoE allumé, éventuellement infrarouges rouges visibles la nuit.</li>
+<li>Branche le PC <b>directement sur la caméra</b> (injecteur PoE ou petit switch seul) : plus de pare-feu ni de switch configuré entre les deux.</li>
+<li>Lance le <b>Mode écoute</b>, puis débranche et rebranche la caméra.</li>
+<li>Vérifie que la fenêtre a été lancée <b>avec les droits administrateur</b> (sinon un bandeau jaune le signale en haut) : sans eux, le pare-feu de Windows peut bloquer les réponses.</li>
+<li>Essaie le logiciel du fabricant (liste plus bas).</li>
+<li>En dernier recours : <b>remise à zéro</b> de la caméra (bouton reset), puis recherche à son adresse par défaut. Attention, toute la configuration du client est perdue.</li>
+</ol>
+<h3>… la caméra apparaît mais la page web ne s'ouvre pas</h3>
+<ul>
+<li>Ligne <span class="jaune">en jaune</span> : utilise « Mettre mon PC dans sa plage ».</li>
+<li>Regarde la colonne <b>Ports ouverts</b> : sans <code>80</code> mais avec <code>443</code>, essaie <code>https://</code> devant l'adresse (le navigateur peut afficher un avertissement de sécurité, c'est normal sur une caméra).</li>
+<li>Caméra Hikvision <b>non activée</b> : il faut d'abord lui créer un mot de passe (avec SADP ou sa page web).</li>
+</ul>
+<h3>… il y a beaucoup d'appareils dans « Autres appareils »</h3>
+<p>Normal sur le réseau d'un client : ordinateurs, box, imprimantes… Si tu penses qu'une caméra y est rangée par erreur, double-clique dessus pour voir sa page.</p>
+
+<h2>Caméras Axis</h2>
+<ul>
+<li><b>N° de série = adresse MAC.</b> Le S/N sur l'étiquette (ex. <code>ACCC8E123456</code>) est aussi l'adresse MAC : pratique pour être sûr d'avoir la bonne caméra.</li>
+<li>Une Axis est trouvée par Bonjour même si elle est sur une autre plage. Elle a souvent <b>deux adresses</b> : la sienne, et une adresse de secours en <code>169.254.x.x</code>. Si ton PC est branché directement sur la caméra sans box, il prend lui aussi une adresse en 169.254 et peut ouvrir la caméra par cette adresse de secours (colonne « À savoir »).</li>
+<li>Sans serveur DHCP, une Axis remise à zéro prend <code>192.168.0.90</code>.</li>
+<li>Mot de passe : les Axis récentes demandent de <b>créer</b> le compte à la première connexion. Les anciens firmwares utilisaient <code>root</code> / <code>pass</code>.</li>
+</ul>
+<h3>Bouton « Axis : donner une IP » (méthode ARP/Ping)</h3>
+<p>Pour une Axis introuvable, ou impossible à ouvrir, dont tu as le n° de série :</p>
+<ol>
+<li>Sélectionne la caméra dans la liste si elle y est (le n° de série est alors déjà rempli), puis clique sur <b>« Axis : donner une IP »</b>.</li>
+<li>Vérifie le n° de série et l'adresse proposée (une adresse libre dans la plage du PC, en .90 de préférence).</li>
+<li>Clique sur <b>« Lancer »</b>, puis <b>débranche et rebranche la caméra</b>.</li>
+<li>Pendant ce temps, le PC appelle la caméra par son n° de série avec un ping spécial. Si la caméra démarre dans les 3 minutes, elle prend l'adresse choisie et le bouton « Ouvrir sa page » apparaît.</li>
+</ol>
+<p>Si ton PC n'a pas d'adresse (câble branché directement sur la caméra, sans box), l'outil propose d'abord de le mettre en 192.168.0.200. Pense ensuite à « Remettre mon PC comme avant ».</p>
+<div class="attention">La caméra <b>garde</b> la nouvelle adresse. Si elle doit retourner sur le réseau du client, remets-lui l'adresse prévue depuis sa page web. La méthode ne marche pas si la fonction ARP/Ping a été désactivée dans la caméra : il faut alors la remettre à zéro.</div>
+
+<h2>Antennes radio</h2>
+<p>Elles sont dans l'onglet <b>Antennes radio</b>, avec les mêmes colonnes et les mêmes boutons que les caméras (double-clic, clic droit, « Mettre mon PC dans sa plage »).</p>
+<ul>
+<li><b>Ubiquiti</b> : trouvées par leur propre méthode, avec le modèle, le nom de l'antenne et le firmware.</li>
+<li><b>MikroTik</b> : elles s'annoncent toutes seules <b>une fois par minute</b>. Si tu ne les vois pas avec la recherche rapide, laisse tourner le <b>Mode écoute</b> au moins 1 minute. Les routeurs MikroTik apparaissent aussi dans cet onglet.</li>
+<li><b>Cambium</b> : reconnues à leur adresse MAC, donc seulement si elles sont dans la plage du PC.</li>
+</ul>
+<p>Sur un lien radio, chaque antenne a sa propre adresse : tu verras souvent les deux côtés du lien si tu es branché d'un côté.</p>
+
+<h2>Adresses par défaut des marques</h2>
+<p>Après une remise à zéro, ou sur une caméra jamais configurée :</p>
+<table>
+<tr><th>Marque</th><th>Adresse par défaut</th><th>Logiciel du fabricant</th></tr>
+<tr><td>Hikvision (HiLook, Ezviz…)</td><td><code>192.168.1.64</code> (anciens modèles : <code>192.0.0.64</code>)</td><td>SADP</td></tr>
+<tr><td>Dahua (Imou…)</td><td><code>192.168.1.108</code></td><td>ConfigTool</td></tr>
+<tr><td>Axis</td><td>DHCP, sinon <code>192.168.0.90</code></td><td>AXIS IP Utility</td></tr>
+<tr><td>Hanwha / Wisenet</td><td>DHCP, sinon <code>192.168.1.100</code></td><td>Wisenet Device Manager</td></tr>
+<tr><td>Uniview</td><td><code>192.168.1.13</code></td><td>EZTools</td></tr>
+<tr><td>Bosch</td><td>DHCP, sinon <code>192.168.0.1</code></td><td>Configuration Manager</td></tr>
+<tr><td>Ubiquiti (antennes airMAX)</td><td><code>192.168.1.20</code></td><td>Device Discovery Tool, UISP</td></tr>
+<tr><td>MikroTik</td><td><code>192.168.88.1</code> (compte <code>admin</code>)</td><td>Winbox</td></tr>
+<tr><td>Toutes marques ONVIF</td><td>-</td><td>ONVIF Device Manager</td></tr>
+</table>
+
+<h2>Version texte (PC bloqué)</h2>
+<p>Si la fenêtre ne s'ouvre pas (PC d'entreprise verrouillé, par exemple), lance <b>« Trouve Camera - Texte.bat »</b>. Elle fait exactement la même recherche dans une fenêtre noire, puis ouvre le même rapport dans le navigateur. Le rapport indique aussi la commande à taper pour mettre le PC dans la plage d'une caméra.</p>
+<p>Si les deux versions sont bloquées, c'est que le PC interdit PowerShell : il faut alors un autre PC, ou le logiciel du fabricant.</p>
+
+<h2>Les fichiers du dossier</h2>
+<table>
+<tr><td><b>Trouve Camera - Fenetre.bat</b></td><td>Lance la version en fenêtre (celle-ci).</td></tr>
+<tr><td><b>Trouve Camera - Texte.bat</b></td><td>Lance la version texte, de secours.</td></tr>
+<tr><td>TrouveCamera.ps1</td><td>Le moteur de recherche, utilisé par les deux versions.</td></tr>
+<tr><td>TrouveCameraFenetre.ps1</td><td>La fenêtre.</td></tr>
+<tr><td>Explications.html</td><td>Cette page.</td></tr>
+<tr><td>Resultats</td><td>Les rapports de chaque recherche.</td></tr>
+</table>
+<p>Garde tous ces fichiers ensemble. Tu peux copier le dossier entier sur une clé USB ou sur un autre PC : il n'y a rien à installer.</p>
+
+<div class="attention"><b>Bon à savoir :</b> l'outil ne modifie aucun réglage des caméras. La seule chose qu'il peut changer, c'est l'adresse de <b>ton PC</b>, et seulement quand tu cliques sur « Mettre mon PC dans sa plage » et que tu confirmes. Pendant ce temps, cette carte réseau n'a plus Internet : pense à « Remettre mon PC comme avant ».</div>
+
+</body></html>

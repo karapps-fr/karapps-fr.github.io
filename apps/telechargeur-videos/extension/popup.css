@@ -1,0 +1,26 @@
+:root { color-scheme: light dark; --fond: #fff; --texte: #1d1d1f; --doux: #6e6e73; --cadre: #e3e3e8; --accent: #d93025; --vert: #188038; }
+@media (prefers-color-scheme: dark) { :root { --fond: #202124; --texte: #e8eaed; --doux: #9aa0a6; --cadre: #3c4043; --accent: #f28b82; --vert: #81c995; } }
+* { box-sizing: border-box; }
+body { width: 400px; margin: 0; padding: 12px; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; background: var(--fond); color: var(--texte); }
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+h1 { font-size: 15px; margin: 0; }
+h2 { font-size: 13px; margin: 14px 0 6px; color: var(--doux); }
+button { font: inherit; border: 1px solid var(--cadre); background: transparent; color: var(--texte); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { button.principal { color: #202124; } }
+.etat { color: var(--doux); padding: 6px 0; }
+.etat.erreur { color: var(--accent); }
+ul { list-style: none; margin: 0; padding: 0; }
+#videos li { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--cadre); }
+#videos img { width: 96px; height: 54px; object-fit: cover; border-radius: 4px; background: var(--cadre); flex: none; }
+.infos { min-width: 0; flex: 1; }
+.titre { font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.details { color: var(--doux); font-size: 12px; margin: 2px 0 6px; }
+.boutons { display: flex; gap: 4px; flex-wrap: wrap; }
+#travaux li { padding: 6px 0; border-top: 1px solid var(--cadre); }
+.barre { height: 4px; background: var(--cadre); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.barre > div { height: 100%; background: var(--accent); }
+.termine .message { color: var(--vert); }
+.echec .message { color: var(--accent); }
+.message { font-size: 12px; color: var(--doux); word-break: break-word; }

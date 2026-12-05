@@ -1,0 +1,127 @@
+==============================================================
+  ENLÈVE VOIX — LISEZ-MOI
+  Version 1.0 du 05/12/2026
+==============================================================
+
+Ce logiciel sépare la voix et la musique d'une chanson, grâce à
+Demucs (une intelligence artificielle spécialisée, qui tourne sur
+le PC, sans internet une fois installée).
+
+On lui donne :
+ - un fichier du PC : MP3, WAV, FLAC, M4A… ou une vidéo MP4, MKV… ;
+ - ou un lien (YouTube, TikTok, Facebook…) : il télécharge le son
+   tout seul.
+
+Il crée au choix :
+ - « Titre (sans voix) » : la musique sans le chant (karaoké) ;
+ - « Titre (voix seule) » : le chant seul (a cappella) ;
+ - pour une vidéo du PC : aussi « Titre (sans voix).mp4 », la même
+   vidéo avec la musique sans voix.
+
+
+--------------------------------------------------------------
+ 1. INSTALLATION (sur un nouveau PC)
+--------------------------------------------------------------
+
+Il faut : Windows 10 ou 11, une connexion Internet et environ
+4 Go de place libre. Une carte graphique NVIDIA rend le calcul
+beaucoup plus rapide, mais elle n'est pas obligatoire.
+
+ 1) Dans le Drive, ouvrir « Mes apps » > « Enlève voix », faire un
+    clic droit sur le dossier, puis « Télécharger » (fichier .zip).
+ 2) Clic droit sur le .zip > « Extraire tout… ».
+    Choisir de préférence : D:\Claude\EnleveVoix
+ 3) Double-cliquer sur « installer.bat ».
+    - Si Windows affiche « Windows a protégé votre ordinateur » :
+      « Informations complémentaires », puis « Exécuter quand même ».
+    - Il installe Python, ffmpeg, PyTorch, Demucs et yt-dlp.
+      Compter 10 à 20 minutes (PyTorch pèse environ 3 Go).
+ 4) Un raccourci « Enlève voix » apparaît sur le Bureau. L'appli a
+    aussi sa tuile dans le lanceur « Mes applis ».
+
+ Au premier usage, le modèle Demucs (environ 80 Mo) se télécharge
+ dans le dossier « modeles ».
+
+
+--------------------------------------------------------------
+ 2. UTILISATION
+--------------------------------------------------------------
+
+ 1) Lancer « Enlève voix ».
+ 2) « Choisir un fichier… », ou copier un lien puis « Coller un lien ».
+ 3) Choisir ce qu'on veut : musique sans voix + voix seule, ou
+    l'un des deux.
+ 4) Format : MP3 (léger) ou WAV (qualité studio, plus lourd).
+    Qualité : « Normale » suffit presque toujours. « Meilleure » est
+    un peu plus propre, mais environ 4 fois plus lente.
+ 5) Cliquer sur « Enlever la voix ». La barre montre l'avancement ;
+    « Arrêter » interrompt le calcul.
+ 6) « Ouvrir le dossier » montre les résultats (dossier « Résultats »
+    à côté du logiciel, ou celui choisi).
+
+ Temps mesuré sur ce PC (GTX 1650) : environ 1 min 30 pour une
+ chanson de 4 minutes en qualité normale. Sans carte graphique
+ NVIDIA, compter 5 à 10 fois plus.
+
+
+--------------------------------------------------------------
+ 3. MISES À JOUR
+--------------------------------------------------------------
+
+ A) Un lien ne marche plus : double-cliquer sur « mettre-a-jour.bat »
+    (met à jour yt-dlp et Demucs).
+ B) Une nouvelle version est dans le Drive : fermer le logiciel,
+    copier les fichiers qui ont changé (voir l'historique ci-dessous)
+    dans le dossier, en remplaçant les anciens. Ne PAS supprimer les
+    dossiers « env », « modeles » et « Résultats ».
+ C) Si ce LISEZ-MOI annonce de nouvelles pièces à installer :
+    relancer « installer.bat » (sans danger si tout est déjà là).
+
+
+--------------------------------------------------------------
+ 4. EN CAS DE PROBLÈME
+--------------------------------------------------------------
+
+ - « ffmpeg est introuvable » : relancer installer.bat.
+ - « Mémoire de la carte graphique insuffisante » : le calcul
+   continue sur le processeur, plus lentement. Fermer les jeux ou
+   logiciels lourds aide.
+ - Un site demande d'être connecté : télécharger d'abord la vidéo
+   avec le « Téléchargeur de vidéos » (bouton Chrome), puis donner
+   le fichier à Enlève voix.
+ - Netflix, Disney+ et les sites protégés ne marchent pas.
+ - Le logiciel ne s'ouvre plus : relancer installer.bat.
+
+
+--------------------------------------------------------------
+ 5. CONTENU DU DOSSIER
+--------------------------------------------------------------
+
+ enleve_voix.pyw     le logiciel (fenêtre)
+ separation.py       le moteur (lecture, Demucs, enregistrement).
+                     Test sans fenêtre :
+                     env\Scripts\python.exe separation.py "fichier.mp3"
+ installer.bat       installe tout sur un nouveau PC
+ mettre-a-jour.bat   met à jour yt-dlp et Demucs
+ LISEZ-MOI.txt       ce fichier
+ env\                Python du logiciel (créé par installer.bat)
+ modeles\            les modèles Demucs (téléchargés au premier usage)
+ Résultats\          les fichiers créés
+
+
+--------------------------------------------------------------
+ 6. HISTORIQUE DES VERSIONS
+--------------------------------------------------------------
+
+ 1.0 – 05/12/2026  Première version : séparation voix / musique
+                   avec Demucs (htdemucs, ou htdemucs_ft en qualité
+                   « Meilleure »), fichier ou lien, MP3 ou WAV,
+                   vidéo MP4 sans voix, calcul sur la carte
+                   graphique NVIDIA si elle est présente.
+                   Appli séparée du Téléchargeur de vidéos, qui est
+                   maintenant dans D:\Claude\TelechargeurVideos.
+
+ Idées pour la suite : séparer aussi batterie / basse / autres
+ instruments, traiter plusieurs fichiers d'un coup.
+
+ Usage personnel uniquement.

@@ -1,0 +1,13 @@
+# Jamais envoyé sur GitHub
+prive/
+build/
+lanceur/env/
+lanceur/chemins.json
+apps/*/env/
+apps/*/modeles/
+apps/*/Résultats/
+apps/*/Resultats/
+apps/*/Téléchargements/
+__pycache__/
+*.pyc
+*.log

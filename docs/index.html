@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Karapps</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Écran de verrouillage : rien n'est affiché sans le mot de passe maître -->
+<form class="verrou" id="verrou">
+  <div class="icone">K</div>
+  <h1 style="margin:0">Karapps</h1>
+  <input type="password" id="mdp" placeholder="Mot de passe maître" autocomplete="current-password" autofocus>
+  <label><input type="checkbox" id="memoriser"> Rester déverrouillé sur cet appareil (seulement sur un appareil personnel)</label>
+  <button class="bouton" id="ouvrir" type="submit">Déverrouiller</button>
+  <div class="erreur" id="erreur"></div>
+</form>
+
+<main class="lanceur" id="lanceur" hidden>
+  <div class="entete">
+    <div class="icone" style="background:#1c7ed6">K</div>
+    <h1>Karapps</h1>
+    <a class="bouton" id="installerKarapps" href="#">Installer Karapps sur ce PC</a>
+    <button class="bouton discret" id="verrouiller">Verrouiller</button>
+  </div>
+  <div id="groupes"></div>
+  <div class="installation">
+    <b>Installer Karapps sur un nouveau PC Windows</b><br>
+    1. Clique sur « Installer Karapps sur ce PC » et ouvre le fichier téléchargé.<br>
+    2. Si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires », puis « Exécuter quand même ».<br>
+    3. Choisis l'emplacement, puis coche les applis à installer (tu pourras en ajouter plus tard depuis le lanceur).<br>
+    Pour partager une seule appli : bouton « Partager » sur sa tuile, puis envoie le lien.
+  </div>
+  <div class="bas" id="bas"></div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const DEPOT_DEFAUT = "jbazin77/karapps";
+const versOctets = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+const versB64 = (octets) => btoa(String.fromCharCode(...new Uint8Array(octets)));
+let catalogue = null, coffre = null;
+
+async function lireJson(nom) {
+  const r = await fetch(nom + "?t=" + Date.now(), {cache: "no-store"});
+  if (!r.ok) throw new Error(nom + " introuvable");
+  return r.json();
+}
+
+async function deriverCle(mdp, c) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(mdp), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    {name: "PBKDF2", hash: "SHA-256", salt: versOctets(c.sel), iterations: c.tours}, base, 256);
+  return new Uint8Array(bits);
+}
+
+async function ouvrirCoffre(cleBrute) {
+  const cle = await crypto.subtle.importKey("raw", cleBrute, "AES-GCM", false, ["decrypt"]);
+  const clair = await crypto.subtle.decrypt({name: "AES-GCM", iv: versOctets(coffre.nonce)}, cle, versOctets(coffre.donnees));
+  return JSON.parse(new TextDecoder().decode(clair));
+}
+
+function tuile(a) {
+  const el = document.createElement("div");
+  el.className = "tuile";
+  const lien = a.id ? location.href.replace(/[^/]*$/, "") + a.id + "/" : null;
+  let action = "", ouvrir = null;
+  if (a.genre === "web") ouvrir = a.id + "/app.html";
+  else if (a.genre && a.genre.startsWith("windows")) {
+    ouvrir = "https://github.com/" + (catalogue.depot || DEPOT_DEFAUT) + "/releases/latest/download/" + a.id + "-installation.exe";
+    action = "Installeur Windows · v" + a.version;
+  } else ouvrir = a.cible;
+  el.innerHTML = '<div class="icone"></div><div><b></b><small></small><div class="actions"></div></div>';
+  el.querySelector(".icone").style.background = a.couleur || "#495057";
+  el.querySelector(".icone").textContent = (a.icone || a.nom).slice(0, 2);
+  el.querySelector("b").textContent = a.nom;
+  el.querySelector("small").textContent = a.description || "";
+  const actions = el.querySelector(".actions");
+  if (action) actions.append(action + " · ");
+  if (lien) {
+    const p = document.createElement("a");
+    p.href = "#"; p.textContent = "Partager";
+    p.onclick = async (e) => {
+      e.stopPropagation(); e.preventDefault();
+      await navigator.clipboard.writeText(lien);
+      p.textContent = "Lien copié !";
+      setTimeout(() => p.textContent = "Partager", 2000);
+    };
+    actions.append(p);
+  }
+  el.onclick = () => window.open(ouvrir, "_blank");
+  return el;
+}
+
+function afficher(prive) {
+  $("verrou").hidden = true;
+  $("lanceur").hidden = false;
+  const zone = $("groupes");
+  zone.innerHTML = "";
+  for (const [titre, liste] of [["Mes applis", catalogue.applis], ["Privé", prive.applis || []]]) {
+    if (!liste.length) continue;
+    const h = document.createElement("h2"); h.className = "groupe"; h.textContent = titre;
+    const g = document.createElement("div"); g.className = "grille";
+    liste.forEach((a) => g.append(tuile(a)));
+    zone.append(h, g);
+  }
+  $("installerKarapps").href = "https://github.com/" + (catalogue.depot || DEPOT_DEFAUT) +
+    "/releases/latest/download/karapps-installation.exe";
+  $("bas").textContent = "Karapps " + catalogue.version_karapps + " — les applis Windows se lancent depuis le lanceur installé sur le PC.";
+}
+
+$("verrou").onsubmit = async (e) => {
+  e.preventDefault();
+  $("erreur").textContent = "Vérification…";
+  $("ouvrir").disabled = true;
+  try {
+    const cle = await deriverCle($("mdp").value, coffre);
+    const prive = await ouvrirCoffre(cle);
+    if ($("memoriser").checked) localStorage.setItem("karapps-cle", JSON.stringify({sel: coffre.sel, cle: versB64(cle)}));
+    $("mdp").value = "";
+    afficher(prive);
+  } catch (err) {
+    $("erreur").textContent = "Mot de passe incorrect.";
+  }
+  $("ouvrir").disabled = false;
+};
+
+$("verrouiller").onclick = () => {
+  localStorage.removeItem("karapps-cle");
+  location.reload();
+};
+
+(async () => {
+  try {
+    [catalogue, coffre] = await Promise.all([lireJson("catalogue.json"), lireJson("coffre.json")]);
+  } catch (err) {
+    $("erreur").textContent = "Impossible de charger Karapps : " + err.message;
+    return;
+  }
+  const garde = JSON.parse(localStorage.getItem("karapps-cle") || "null");
+  if (garde && garde.sel === coffre.sel) {
+    try { afficher(await ouvrirCoffre(versOctets(garde.cle))); return; } catch (err) { localStorage.removeItem("karapps-cle"); }
+  }
+  $("mdp").focus();
+})();
+</script>
+</body>
+</html>

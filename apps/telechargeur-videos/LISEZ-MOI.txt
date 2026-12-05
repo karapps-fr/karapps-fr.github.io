@@ -1,0 +1,208 @@
+﻿==============================================================
+  TÉLÉCHARGEUR DE VIDÉOS — LISEZ-MOI
+  Version 1.2 du 05/12/2026
+==============================================================
+
+Ce projet télécharge des vidéos (YouTube, Facebook, TikTok,
+Instagram, X, Dailymotion, Twitch, SoundCloud… plus de 1 800 sites)
+et les enregistre en MP4 et/ou en MP3. Il s'utilise de deux façons :
+
+ - le LOGICIEL : on colle un lien et on télécharge ;
+ - le BOUTON CHROME : sur la page que tu regardes, un clic montre
+   les vidéos trouvées et les télécharge. Il fonctionne aussi en
+   navigation privée.
+
+
+--------------------------------------------------------------
+ 1. INSTALLATION DU LOGICIEL (sur un nouveau PC)
+--------------------------------------------------------------
+
+Il faut : Windows 10 ou 11, une connexion Internet et environ
+1 Go de place libre.
+
+ 1) Dans le Drive, ouvrir « Mes apps » > « Téléchargeur de vidéos »,
+    faire un clic droit sur le dossier, puis « Télécharger ».
+    Le Drive fournit un fichier .zip.
+
+ 2) Faire un clic droit sur le .zip, puis « Extraire tout… ».
+    Choisir de préférence : D:\Claude\TelechargeurVideos
+    (ou n'importe quel autre dossier, mais sans le déplacer ensuite).
+
+ 3) Dans ce dossier, double-cliquer sur « installer.bat ».
+    - Si Windows affiche « Windows a protégé votre ordinateur » :
+      cliquer sur « Informations complémentaires », puis sur
+      « Exécuter quand même ».
+    - Une fenêtre noire s'ouvre et installe tout automatiquement :
+      Python, ffmpeg, Deno et yt-dlp. Compter 5 à 10 minutes.
+    - Attendre le message « Installation terminée », puis appuyer
+      sur une touche.
+
+ 4) Un raccourci « Téléchargeur de vidéos » apparaît sur le Bureau.
+
+ Si le logiciel ne démarre pas tout de suite : redémarrer le PC,
+ puis réessayer.
+
+
+--------------------------------------------------------------
+ 2. INSTALLATION DU BOUTON CHROME (à faire une seule fois)
+--------------------------------------------------------------
+
+ Le bouton a besoin d'un petit « service » du logiciel, qui tourne
+ en arrière-plan sans fenêtre.
+
+ A) Lancer le service avec Windows (conseillé)
+    Double-cliquer sur « demarrage-automatique.bat », puis taper 1.
+    Le service démarre alors à chaque démarrage du PC.
+    Sinon, il faut double-cliquer sur « demarrer-service.bat »
+    avant chaque utilisation du bouton.
+
+ B) Ajouter l'extension à Chrome
+    1) Dans Chrome, taper dans la barre d'adresse :
+           chrome://extensions
+    2) En haut à droite, activer le « Mode développeur ».
+    3) Cliquer sur « Charger l'extension non empaquetée ».
+    4) Choisir le dossier « extension » qui se trouve dans le dossier
+       du logiciel (par exemple D:\Claude\TelechargeurVideos\extension).
+    5) L'extension « Téléchargeur de vidéos » apparaît.
+
+ C) L'autoriser en navigation privée
+    1) Sur la carte de l'extension, cliquer sur « Détails ».
+    2) Activer « Autoriser en mode navigation privée ».
+
+ D) Épingler le bouton
+    Cliquer sur l'icône en forme de pièce de puzzle, à droite de la
+    barre d'adresse, puis sur la punaise à côté de « Téléchargeur de
+    vidéos ». Le bouton rouge avec la flèche reste alors visible.
+
+
+--------------------------------------------------------------
+ 3. UTILISATION
+--------------------------------------------------------------
+
+ Avec le BOUTON CHROME (le plus simple)
+ 1) Ouvrir la page de la vidéo et lancer la lecture quelques
+    secondes.
+ 2) Cliquer sur le bouton rouge. Il affiche les vidéos trouvées
+    (titre, durée, image) :
+      - la vidéo de la page, reconnue par le logiciel ;
+      - les vidéos intégrées dans la page ;
+      - « Flux du lecteur » : la vidéo que le lecteur de la page est
+        en train de lire. C'est la solution de secours quand le site
+        n'est pas reconnu, ou quand la ligne normale échoue.
+ 3) Cliquer sur « MP4 + MP3 », « MP4 » ou « MP3 ».
+ 4) Le téléchargement continue même si la fenêtre du bouton se
+    ferme. Rouvrir le bouton pour voir où il en est.
+ 5) « 📁 Dossier » ouvre le dossier des téléchargements.
+
+ En navigation privée, le bouton transmet au logiciel la connexion
+ de la fenêtre privée (seulement sur ce PC). Les sites où tu es
+ connecté marchent donc aussi.
+
+ Avec le LOGICIEL
+ 1) Lancer le raccourci « Téléchargeur de vidéos ».
+ 2) Copier le lien de la vidéo, puis cliquer sur « Coller ».
+ 3) Choisir le format : Vidéo MP4 + MP3, Vidéo MP4 seule ou MP3 seul.
+ 4) Cliquer sur « Télécharger ».
+ 5) Pour un site qui demande d'être connecté : choisir le navigateur
+    dans « utiliser ma connexion de » (Firefox marche le mieux ;
+    Chrome et Edge doivent être fermés). La navigation privée ne
+    peut pas servir ici : utiliser plutôt le bouton Chrome.
+
+ Les fichiers sont enregistrés dans le dossier « Téléchargements »,
+ à côté du logiciel.
+
+
+--------------------------------------------------------------
+ 4. MISES À JOUR
+--------------------------------------------------------------
+
+ A) Un site ne marche plus (le plus fréquent)
+    Les sites changent souvent leur fonctionnement. Dans ce cas :
+    double-cliquer sur « mettre-a-jour.bat », attendre la fin, puis
+    réessayer. À lancer environ une fois par mois.
+
+ B) Une nouvelle version est dans le Drive
+    1) Fermer le logiciel.
+    2) Dans le Drive, télécharger les fichiers qui ont changé (voir
+       l'historique en bas de ce fichier).
+    3) Les copier dans le dossier du logiciel, en remplaçant les
+       anciens. Pour l'extension, remplacer les fichiers dans le
+       dossier « extension ».
+    4) Si le service a changé (service.pyw ou moteur.py) : redémarrer
+       le PC, ou lancer « demarrer-service.bat ».
+    5) Si l'extension a changé : dans chrome://extensions, cliquer
+       sur la flèche ronde « Recharger » de l'extension.
+    6) Si ce LISEZ-MOI indique de nouvelles pièces à installer,
+       relancer « installer.bat ». Cela ne fait aucun dégât si tout
+       est déjà installé.
+    Ne PAS supprimer les dossiers « env » et « Téléchargements ».
+
+ C) Mettre à jour Python, ffmpeg et Deno (facultatif)
+    Ouvrir PowerShell et taper :
+        winget upgrade --all
+    puis lancer « mettre-a-jour.bat ».
+
+
+--------------------------------------------------------------
+ 5. EN CAS DE PROBLÈME
+--------------------------------------------------------------
+
+ - Le bouton dit « Le service du logiciel n'est pas lancé » :
+   double-cliquer sur « demarrer-service.bat ».
+ - Le bouton ne marche pas en navigation privée : vérifier
+   « Autoriser en mode navigation privée » (partie 2 C).
+ - « Aucune vidéo trouvée » : lancer la lecture de la vidéo
+   quelques secondes, puis rouvrir le bouton.
+ - La ligne normale échoue : essayer la ligne « Flux du lecteur ».
+ - « Ce site demande d'être connecté » : se connecter sur le site,
+   puis utiliser le bouton Chrome (ou voir Utilisation > Logiciel).
+ - Un site qui marchait ne marche plus : lancer « mettre-a-jour.bat ».
+ - Netflix, Disney+, myCANAL et les autres sites protégés contre la
+   copie ne marchent pas.
+ - Le logiciel ne s'ouvre plus : relancer « installer.bat ».
+ - Les erreurs du service sont notées dans « service.log ».
+
+
+--------------------------------------------------------------
+ 6. CONTENU DU DOSSIER
+--------------------------------------------------------------
+
+ telechargeur.pyw           le logiciel (fenêtre)
+ moteur.py                  le moteur commun (téléchargement, MP3)
+ service.pyw                le service du bouton Chrome
+ extension\                 le bouton Chrome (à charger dans Chrome)
+ installer.bat              installe tout sur un nouveau PC
+ demarrer-service.bat       lance le service du bouton
+ demarrage-automatique.bat  lance (ou non) le service avec Windows
+ mettre-a-jour.bat          met à jour le moteur de téléchargement
+ LISEZ-MOI.txt              ce fichier
+ env\                       Python du logiciel (créé par installer.bat)
+ Téléchargements\           vos vidéos et MP3
+
+
+--------------------------------------------------------------
+ 7. HISTORIQUE DES VERSIONS
+--------------------------------------------------------------
+
+ 1.2 – 05/12/2026  Le téléchargeur devient une appli à part : il quitte
+                   D:\Claude\EnleveVoix pour D:\Claude\TelechargeurVideos
+                   (l'appli « Enlève voix » aura son propre dossier).
+                   Raccourcis du Bureau et du démarrage mis à jour.
+                   Dans Chrome, recharger l'extension depuis le
+                   nouveau dossier « extension ». Aucun code modifié.
+
+ 1.1 – 05/12/2026  Bouton Chrome (navigation privée comprise) :
+                   détection des vidéos de la page et du flux du
+                   lecteur. Nouveaux fichiers : moteur.py,
+                   service.pyw, extension\, demarrer-service.bat,
+                   demarrage-automatique.bat.
+                   Fichiers modifiés : telechargeur.pyw, installer.bat.
+
+ 1.0 – 05/12/2026  Première version : vidéo MP4 + MP3, plus de
+                   1 800 sites, connexion par le navigateur,
+                   installation automatique.
+
+ À venir : l'appli à part « Enlève voix » (Demucs), puis enchaîner
+ directement téléchargement puis suppression de la voix.
+
+ Usage personnel uniquement.
