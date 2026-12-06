@@ -14,7 +14,7 @@ if sys.stderr is None:
     sys.stderr = open(os.devnull, "w", encoding="utf-8")
 import separation  # noqa: E402
 
-VERSION = "1.1"
+VERSION = "1.2"
 TYPES = [("Musique ou vidéo", "*.mp3 *.wav *.flac *.m4a *.aac *.ogg *.opus *.wma *.mp4 *.mkv *.mov "
                               "*.avi *.webm *.m4v *.wmv *.flv"),
          ("Tous les fichiers", "*.*")]

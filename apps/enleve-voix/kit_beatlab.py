@@ -176,8 +176,12 @@ def coups_batterie(mono):
     e_grave, e_medium, e_aigu = flux(S, b_grave), flux(S, b_medium), flux(S, b_aigu)
     p_grave, p_medium, p_aigu = pics(e_grave), pics(e_medium), pics(e_aigu, ecart_s=0.045)
     coups = []
+    grave_tot = S[b_grave].sum(0)
     for f in p_grave:
         g, m = energie_bande(S, f, b_grave), energie_bande(S, f, b_medium)
+        avant = grave_tot[max(0, f - 6):max(1, f - 1)].mean()
+        if grave_tot[f:f + 3].max() < 1.8 * avant:
+            continue  # pas d'attaque nette : la basse 808 qui continue
         if g > 0.4 * m:
             coups.append({"trame": int(f), "classe": "Kicks"})
     trames_kick = np.array([c["trame"] for c in coups]) if coups else np.array([], dtype=int)
@@ -192,9 +196,14 @@ def coups_batterie(mono):
         platitude = np.exp(np.log(bloc).mean()) / bloc.mean()  # bruit (snare, clap) ≈ 0,3+ ; tonal < 0,15
         coups.append({"trame": int(f), "classe": "Snares" if platitude > 0.18 else "Percus"})
     trames_snare = np.array([c["trame"] for c in coups if c["classe"] == "Snares"]) if coups else np.array([])
+    e_hats = {int(f): energie_bande(S, f, b_aigu) for f in p_aigu}
+    seuls = [e for f, e in e_hats.items() if not (len(trames_kick) and np.min(np.abs(trames_kick - f)) <= 2)]
+    reference = float(np.median(seuls)) if seuls else 0.0
     for f in p_aigu:
         if len(trames_snare) and np.min(np.abs(trames_snare - f)) <= 2:
             continue  # le « tchak » aigu de la snare
+        if len(trames_kick) and np.min(np.abs(trames_kick - f)) <= 2 and e_hats[int(f)] < 0.5 * reference:
+            continue  # le claquement aigu du kick, pas un vrai hi-hat
         coups.append({"trame": int(f), "classe": "Hats & Cymbales"})
     coups.sort(key=lambda c: c["trame"])
     toutes = np.array([c["trame"] for c in coups])
@@ -269,8 +278,10 @@ def nommer_hat(g):
 
 
 # ------------------------------------------------------------------ 2. tempo et grille
-def tempo(env):
-    """Tempo (BPM) et phase des temps (secondes) à partir d'une enveloppe d'attaques."""
+def tempo(env, approx=None):
+    """Tempo (BPM) et phase des temps (secondes) à partir d'une enveloppe d'attaques.
+
+    approx : tempo déjà connu à peu près (on ne fait alors que le réglage fin)."""
     e = env - lisser(env, int(FPS) | 1)
     e = np.maximum(e, 0)
     n = 1 << int(np.ceil(np.log2(2 * len(e))))
@@ -278,12 +289,14 @@ def tempo(env):
     ac = np.fft.irfft(spec * np.conj(spec))[:int(FPS * 6)]
     ac = ac / (ac[0] + 1e-9)
     meilleur, score_max = 100.0, -1
-    for bpm in np.arange(60, 181, 0.5):
+    for bpm in ([] if approx else np.arange(60, 181, 0.5)):
         lag = 60 * FPS / bpm
         s = sum(np.interp(k * lag, np.arange(len(ac)), ac) / k for k in (1, 2, 4) if k * lag < len(ac))
         s *= np.exp(-0.5 * (np.log2(bpm / 100) / 0.8) ** 2)
         if s > score_max:
             meilleur, score_max = bpm, s
+    if approx:
+        meilleur = approx
     # réglage fin : cohérence de phase sur toute la chanson
     t = np.arange(len(env)) / FPS
     fin, cohe = meilleur, -1
@@ -296,8 +309,49 @@ def tempo(env):
     return float(fin), float(phase)
 
 
-def caler_mesure(coups, bpm, phase):
-    """Choisit quel temps est le premier de la mesure (kick sur 1 et 3, snare sur 2 et 4)."""
+def periode_snare(coups):
+    """Écart (s) le plus régulier entre les snares (= 2 temps, ou 4 temps en « demi-tempo »), ou None."""
+    t = np.array([c["trame"] for c in coups if c["classe"] == "Snares"])
+    if len(t) < 16:
+        return None
+    train = np.zeros(int(t.max()) + 1)
+    train[t] = 1
+    train = lisser(train, 3)
+    n = 1 << int(np.ceil(np.log2(2 * len(train))))
+    spec = np.fft.rfft(train, n)
+    ac = np.fft.irfft(spec * np.conj(spec))[:int(5.5 * FPS)]
+    ac = ac / (ac[0] + 1e-9)
+    meilleur, score_max = None, 0.15
+    for lag in range(int(0.55 * FPS), int(2.7 * FPS)):
+        score = ac[lag] + 0.5 * np.interp(2 * lag, np.arange(len(ac)), ac)
+        if score > score_max:
+            meilleur, score_max = lag, score
+    return meilleur / FPS if meilleur else None
+
+
+def tempo_morceau(coups, env):
+    """Tempo, phase et « demi-tempo » (snare une fois par mesure, comme en trap).
+
+    L'autocorrélation seule confond souvent 144 et 96 BPM (hi-hats en triolets) : on se sert de la
+    régularité des snares, qui tombent toutes les 2 temps (ou 4 en demi-tempo)."""
+    bpm, phase = tempo(env)
+    periode = periode_snare(coups)
+    if not periode:
+        return bpm, phase, False
+    candidats = [(120 / periode, False), (240 / periode, True)]
+
+    def ecart(b):  # distance à la zone de tempo habituelle 85–165 BPM
+        return max(0.0, np.log2(85 / b), np.log2(b / 165))
+    candidats.sort(key=lambda c: (round(ecart(c[0]), 3), abs(np.log2(c[0] / bpm))))
+    choix, demi = candidats[0]
+    if abs(np.log2(choix / bpm)) < 0.03:  # même tempo que le calcul général
+        return bpm, phase, demi
+    bpm, phase = tempo(env, approx=choix)
+    return bpm, phase, demi
+
+
+def caler_mesure(coups, bpm, phase, demi=False):
+    """Choisit quel temps est le premier de la mesure (kick sur 1, snare sur 2 et 4, ou sur 3 en demi-tempo)."""
     d16 = 60 / bpm / 4
     meilleur, score_max = 0, -1e9
     for decalage in range(4):
@@ -307,6 +361,8 @@ def caler_mesure(coups, bpm, phase):
             pos = int(round((c["trame"] / FPS - t0) / d16)) % 16
             if c["classe"] == "Kicks":
                 s += 2 if pos == 0 else 1 if pos == 8 else -0.5 if pos in (4, 12) else 0
+            elif c["classe"] == "Snares" and demi:
+                s += 2 if pos == 8 else -0.5 if pos in (0, 4, 12) else 0
             elif c["classe"] == "Snares":
                 s += 2 if pos in (4, 12) else -0.5 if pos == 0 else 0
         if s > score_max:
@@ -432,8 +488,8 @@ def creer_kit(pistes, titre, dossier_sortie, signaler=None, arret=None, debut=75
     env = flux(S, bins(30, 16000))
     if np.abs(batterie).max() < 0.02:  # pas de batterie : tempo sur les autres instruments
         env = flux(spectre(autres + basse), bins(30, 16000))
-    bpm, phase = tempo(env)
-    t0 = caler_mesure(coups, bpm, phase)
+    bpm, phase, demi = tempo_morceau(coups, env)
+    t0 = caler_mesure(coups, bpm, phase, demi)
     segment = segment_representatif(coups, t0, bpm, S.shape[1]) if coups else 0
 
     samples, pistes_motif, fichiers = [], [], {}

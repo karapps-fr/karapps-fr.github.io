@@ -1,6 +1,6 @@
 ==============================================================
   ENLÈVE VOIX — LISEZ-MOI
-  Version 1.1 du 06/12/2026
+  Version 1.2 du 06/12/2026
 ==============================================================
 
 Ce logiciel sépare la voix et la musique d'une chanson, grâce à
@@ -119,6 +119,13 @@ beaucoup plus rapide, mais elle n'est pas obligatoire.
  6. HISTORIQUE DES VERSIONS
 --------------------------------------------------------------
 
+ 1.2 – 06/12/2026  Kit BeatLab : meilleur tempo pour le rap / trap
+                   (la régularité des snares évite de confondre
+                   144 et 96 BPM ; caisse claire une fois par
+                   mesure reconnue), moins de faux kicks sur les
+                   basses 808 et de faux hi-hats sur les kicks.
+                   Fichiers à copier : kit_beatlab.py,
+                   enleve_voix.pyw.
  1.1 – 06/12/2026  Nouveau choix « Un kit BeatLab » : la batterie,
                    la basse et les autres instruments sont séparés,
                    chaque coup est reconnu (kick, snare, hi-hat,
