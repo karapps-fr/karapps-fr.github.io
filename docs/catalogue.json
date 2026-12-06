@@ -60,11 +60,15 @@
   {
    "id": "maison-3d",
    "nom": "Maison 3D",
-   "description": "Dessiner une maison en 3D : murs, toit, rampants, niveaux décalés. S'utilise directement dans le navigateur.",
+   "description": "Dessiner une maison en 3D : murs, toit, rampants, niveaux décalés. Logiciel Windows, marche sans internet, maison enregistrée automatiquement dans Documents\\Maison 3D.",
    "icone": "3D",
    "couleur": "#2f9e44",
-   "version": "1.0",
-   "genre": "web"
+   "version": "2.0",
+   "genre": "windows",
+   "lancer": {
+    "fichier": "Maison3D.exe"
+   },
+   "taille": "environ 20 Mo une fois installé"
   },
   {
    "id": "beatlab",

@@ -33,6 +33,7 @@ Name: "telechargeur_videos"; Description: "Téléchargeur de vidéos — environ
 Name: "enleve_voix"; Description: "Enlève voix — environ 4 Go une fois installé (PyTorch)"
 Name: "trouve_camera"; Description: "Trouve Caméra — moins de 1 Mo"
 Name: "karash_boost"; Description: "Karash Boost — environ 70 Mo"
+Name: "maison_3d"; Description: "Maison 3D — environ 20 Mo une fois installé"
 
 [Tasks]
 Name: "bureau"; Description: "Créer le raccourci Karapps sur le Bureau"
@@ -88,6 +89,10 @@ begin
     PageTelechargement.Add('https://github.com/karapps-fr/karapps-fr.github.io/releases/latest/download/karash-boost-installation.exe', 'karash-boost-installation.exe', '');
     Nombre := Nombre + 1;
   end;
+  if WizardIsComponentSelected('maison_3d') then begin
+    PageTelechargement.Add('https://github.com/karapps-fr/karapps-fr.github.io/releases/latest/download/maison-3d-installation.exe', 'maison-3d-installation.exe', '');
+    Nombre := Nombre + 1;
+  end;
   if Nombre = 0 then exit;
   PageTelechargement.Show;
   try
@@ -121,5 +126,9 @@ begin
   if WizardIsComponentSelected('karash_boost') then begin
     WizardForm.StatusLabel.Caption := 'Installation de Karash Boost…';
     ShellExec('', ExpandConstant('{tmp}\karash-boost-installation.exe'), '/SILENT /SUPPRESSMSGBOXES', '', SW_SHOW, ewWaitUntilTerminated, Code);
+  end;
+  if WizardIsComponentSelected('maison_3d') then begin
+    WizardForm.StatusLabel.Caption := 'Installation de Maison 3D…';
+    ShellExec('', ExpandConstant('{tmp}\maison-3d-installation.exe'), '/SILENT /SUPPRESSMSGBOXES /DIR="' + ExpandConstant('{app}\maison-3d') + '"', '', SW_SHOW, ewWaitUntilTerminated, Code);
   end;
 end;

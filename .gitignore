@@ -8,6 +8,8 @@ apps/*/modeles/
 apps/*/Résultats/
 apps/*/Resultats/
 apps/*/Téléchargements/
+# Programme compilé (Maison 3D) : seul l'installeur est publié, dans la release
+apps/maison-3d/
 __pycache__/
 *.pyc
 *.log
