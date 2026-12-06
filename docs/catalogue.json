@@ -8,7 +8,7 @@
    "description": "Télécharger une vidéo (YouTube, TikTok, Facebook… plus de 1 800 sites) en MP4 et/ou MP3, avec un bouton Chrome.",
    "icone": "TV",
    "couleur": "#d9480f",
-   "version": "1.3",
+   "version": "1.4",
    "genre": "windows",
    "lancer": {
     "programme": "env\\Scripts\\pythonw.exe",

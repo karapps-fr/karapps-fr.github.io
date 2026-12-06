@@ -2,8 +2,8 @@
 [Setup]
 AppId=Karapps.telechargeur-videos
 AppName=Téléchargeur de vidéos
-AppVersion=1.3
-AppVerName=Téléchargeur de vidéos 1.3
+AppVersion=1.4
+AppVerName=Téléchargeur de vidéos 1.4
 AppPublisher=Karapps
 AppPublisherURL=https://karapps-fr.github.io
 DefaultDirName={sd}\Karapps\telechargeur-videos

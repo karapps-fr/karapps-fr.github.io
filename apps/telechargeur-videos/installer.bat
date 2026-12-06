@@ -22,9 +22,11 @@ echo.
 echo Lancement du service du bouton Chrome...
 "%~dp0env\Scripts\python.exe" "%~dp0enregistrer_chrome.py"
 start "" "%~dp0env\Scripts\pythonw.exe" "%~dp0service.pyw"
+rem Petit guide pour ajouter le bouton dans Chrome (ne s'affiche pas s'il y est deja).
+start "" "%~dp0env\Scripts\pythonw.exe" "%~dp0guide_chrome.pyw" --auto
 echo.
 echo Installation terminee.
 echo  - Logiciel : raccourci "Telechargeur de videos" sur le Bureau.
-echo  - Bouton Chrome : suivre la partie 2 du fichier LISEZ-MOI.txt.
+echo  - Bouton Chrome : un petit guide s'ouvre (pour le revoir : guide-bouton-chrome.bat).
 echo  - Pour lancer le service du bouton avec Windows : demarrage-automatique.bat
 if /i not "%~1"=="auto" pause

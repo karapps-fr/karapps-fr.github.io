@@ -57,6 +57,10 @@ Il faut : Windows 10 ou 11, une connexion Internet et environ
     le service tout seul s'il est arrêté : plus rien à relancer.
 
  B) Ajouter l'extension à Chrome
+    À la fin de l'installation, un petit guide s'ouvre tout seul et
+    montre chaque étape (il vérifie lui-même que c'est réussi).
+    Pour le revoir : double-cliquer sur « guide-bouton-chrome.bat ».
+    À la main :
     1) Dans Chrome, taper dans la barre d'adresse :
            chrome://extensions
     2) En haut à droite, activer le « Mode développeur ».
@@ -175,6 +179,8 @@ Il faut : Windows 10 ou 11, une connexion Internet et environ
  demarrer-service.bat       lance le service du bouton
  demarrage-automatique.bat  lance (ou non) le service avec Windows
  mettre-a-jour.bat          met à jour le moteur de téléchargement
+ guide_chrome.pyw           petit guide pour ajouter le bouton Chrome
+ guide-bouton-chrome.bat    relance ce guide
  hote_chrome.py             démarre le service quand le bouton
                             Chrome le demande (« native messaging »)
  enregistrer_chrome.py      déclare hote_chrome à Chrome et Edge
@@ -187,6 +193,12 @@ Il faut : Windows 10 ou 11, une connexion Internet et environ
 --------------------------------------------------------------
  7. HISTORIQUE DES VERSIONS
 --------------------------------------------------------------
+
+ 1.4 – 06/12/2026  Petit guide à l'installation pour ajouter le
+                   bouton dans Chrome (ouvre la page Extensions et le
+                   dossier, détecte tout seul quand c'est réussi).
+                   Nouveaux fichiers : guide_chrome.pyw,
+                   guide-bouton-chrome.bat. Modifié : installer.bat.
 
  1.3 – 06/12/2026  Le bouton Chrome démarre tout seul le service
                    s'il est arrêté (plus de message « service pas
