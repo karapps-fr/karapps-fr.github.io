@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Téléchargeur de vidéos",
-  "version": "1.0",
+  "version": "1.1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7kQNP0vj4SIC5MarweTpzmLnk+C4o/fWU8WY6OqkEjMLxuzWg4rX02+S2PuINUMIVY3Gj6xYQBqbbpdHQNF+J1o8sQ7GJmjOE0Q1oQYGMtBENQ5HoyAwwBn7wEqX0j1DbJ6BU4ADUKp3fo8eqH1QXfRJAho593Gd/e2HfxKTg0ONXG3XncW63kcPnzenIcqFjPXrdaHuOGtQ2UdBtzBCcHl890Bfy9fy4BnlTxGrawVuWSpVXByjUTbXyZtkWBa/W/JRrKz+pZkCFrFVehtdHS0/EoRvVYRYAlEQstbhrT8xfUO/0WV1lVC++bTY3tsGbP0Qd6QktCKjSlobh8Gv/wIDAQAB",
   "description": "Détecte les vidéos de la page ouverte et les télécharge en MP4 et/ou MP3 (fonctionne aussi en navigation privée).",
   "action": {
     "default_popup": "popup.html",
@@ -10,7 +11,7 @@
   },
   "icons": { "16": "icone16.png", "32": "icone32.png", "48": "icone48.png", "128": "icone128.png" },
   "background": { "service_worker": "fond.js" },
-  "permissions": ["activeTab", "scripting", "cookies", "tabs", "webRequest", "storage"],
+  "permissions": ["activeTab", "scripting", "cookies", "tabs", "webRequest", "storage", "nativeMessaging"],
   "host_permissions": ["<all_urls>"],
   "incognito": "spanning"
 }

@@ -53,8 +53,8 @@ Il faut : Windows 10 ou 11, une connexion Internet et environ
  A) Lancer le service avec Windows (conseillé)
     Double-cliquer sur « demarrage-automatique.bat », puis taper 1.
     Le service démarre alors à chaque démarrage du PC.
-    Sinon, il faut double-cliquer sur « demarrer-service.bat »
-    avant chaque utilisation du bouton.
+    Depuis la version 1.3, de toute façon, le bouton Chrome démarre
+    le service tout seul s'il est arrêté : plus rien à relancer.
 
  B) Ajouter l'extension à Chrome
     1) Dans Chrome, taper dans la barre d'adresse :
@@ -175,6 +175,10 @@ Il faut : Windows 10 ou 11, une connexion Internet et environ
  demarrer-service.bat       lance le service du bouton
  demarrage-automatique.bat  lance (ou non) le service avec Windows
  mettre-a-jour.bat          met à jour le moteur de téléchargement
+ hote_chrome.py             démarre le service quand le bouton
+                            Chrome le demande (« native messaging »)
+ enregistrer_chrome.py      déclare hote_chrome à Chrome et Edge
+                            (lancé par installer.bat)
  LISEZ-MOI.txt              ce fichier
  env\                       Python du logiciel (créé par installer.bat)
  Téléchargements\           vos vidéos et MP3
@@ -183,6 +187,16 @@ Il faut : Windows 10 ou 11, une connexion Internet et environ
 --------------------------------------------------------------
  7. HISTORIQUE DES VERSIONS
 --------------------------------------------------------------
+
+ 1.3 – 06/12/2026  Le bouton Chrome démarre tout seul le service
+                   s'il est arrêté (plus de message « service pas
+                   lancé »). Nouveaux fichiers : hote_chrome.py,
+                   enregistrer_chrome.py. Modifiés : installer.bat,
+                   extension\ (manifest.json, popup.js).
+                   Sur un PC déjà installé : relancer installer.bat
+                   une fois, puis dans chrome://extensions cliquer
+                   sur « Recharger » de l'extension (son identifiant
+                   change : la réépingler si besoin).
 
  1.2 – 05/12/2026  Le téléchargeur devient une appli à part : il quitte
                    D:\Claude\EnleveVoix pour D:\Claude\TelechargeurVideos

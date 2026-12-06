@@ -165,9 +165,19 @@ async function demarrer() {
   try {
     await appeler("/ping");
   } catch (e) {
-    afficherEtat("Le service du logiciel n'est pas lancé sur ce PC. Double-clique sur « demarrer-service.bat » "
-      + "dans le dossier du logiciel (il se lance aussi tout seul au démarrage de Windows).", true);
-    return;
+    // Service arrêté : Chrome le démarre tout seul (programme hote_chrome du logiciel).
+    afficherEtat("Démarrage du service…");
+    let ok = false;
+    try {
+      const r = await chrome.runtime.sendNativeMessage("fr.karapps.telechargeur", { demarrer: true });
+      ok = !!(r && r.ok);
+    } catch (err) { /* hôte non déclaré : relancer installer.bat */ }
+    if (!ok) {
+      afficherEtat("Impossible de démarrer le service du logiciel. Relance « installer.bat » "
+        + "dans le dossier du logiciel (une seule fois), puis réessaie.", true);
+      return;
+    }
+    afficherEtat("");
   }
   suivre();
 

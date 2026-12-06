@@ -20,6 +20,7 @@ rem Avec "auto" (installeur Karapps), c'est l'installeur qui cree les raccourcis
 if /i not "%~1"=="auto" powershell -NoProfile -Command "$b=[Environment]::GetFolderPath('Desktop'); $s=(New-Object -ComObject WScript.Shell).CreateShortcut(\"$b\Téléchargeur de vidéos.lnk\"); $s.TargetPath='%~dp0env\Scripts\pythonw.exe'; $s.Arguments='\"%~dp0telechargeur.pyw\"'; $s.WorkingDirectory='%~dp0'; $s.IconLocation=\"$env:SystemRoot\System32\shell32.dll,116\"; $s.Save()"
 echo.
 echo Lancement du service du bouton Chrome...
+"%~dp0env\Scripts\python.exe" "%~dp0enregistrer_chrome.py"
 start "" "%~dp0env\Scripts\pythonw.exe" "%~dp0service.pyw"
 echo.
 echo Installation terminee.
