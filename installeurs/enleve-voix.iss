@@ -2,8 +2,8 @@
 [Setup]
 AppId=Karapps.enleve-voix
 AppName=Enlève voix
-AppVersion=1.0
-AppVerName=Enlève voix 1.0
+AppVersion=1.1
+AppVerName=Enlève voix 1.1
 AppPublisher=Karapps
 AppPublisherURL=https://karapps-fr.github.io
 DefaultDirName={sd}\Karapps\enleve-voix

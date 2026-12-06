@@ -14,7 +14,7 @@ if sys.stderr is None:
     sys.stderr = open(os.devnull, "w", encoding="utf-8")
 import separation  # noqa: E402
 
-VERSION = "1.0"
+VERSION = "1.1"
 TYPES = [("Musique ou vidéo", "*.mp3 *.wav *.flac *.m4a *.aac *.ogg *.opus *.wma *.mp4 *.mkv *.mov "
                               "*.avi *.webm *.m4v *.wmv *.flv"),
          ("Tous les fichiers", "*.*")]
@@ -51,6 +51,11 @@ class Appli(tk.Tk):
                               ("La musique sans voix", "musique"),
                               ("La voix seule", "voix")):
             ttk.Radiobutton(choix, text=texte, value=valeur, variable=self.garder).pack(side="left", padx=(0, 16))
+        ttk.Radiobutton(cadre, text="Un kit BeatLab : sons découpés (kicks, snares, hats, basses, boucles) "
+                        "+ le rythme, à importer dans BeatLab", value="kit",
+                        variable=self.garder).pack(anchor="w", pady=(0, 8))
+        self.garder.trace_add("write", lambda *a: self.bouton.configure(
+            text="Créer le kit" if self.garder.get() == "kit" else "Enlever la voix"))
 
         options = ttk.Frame(cadre)
         options.pack(fill="x", pady=(0, 8))
@@ -171,6 +176,9 @@ class Appli(tk.Tk):
             for f in fichiers:
                 self.ecrire("✔ Créé : " + os.path.basename(f))
             self.ecrire("✔ Fichiers enregistrés dans : " + self.dossier.get())
+            if self.garder.get() == "kit":
+                self.ecrire("Le kit (.zip) contient les sons en WAV et le rythme : il s'ouvre dans BeatLab "
+                            "(« Importer un kit »), ou se décompresse pour utiliser les sons ailleurs.")
         except separation.Annule:
             self.signaler("Arrêté.", 0)
             self.ecrire("Traitement arrêté.")

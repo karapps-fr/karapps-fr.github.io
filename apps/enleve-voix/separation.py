@@ -109,6 +109,14 @@ def video_sans_voix(ffmpeg, video, son_wav, fichier):
 # ------------------------------------------------------------------ séparation
 def separer(son, qualite, signaler, arret, debut=10, fin=90):
     """Sépare le son. Renvoie (musique_sans_voix, voix, nom_du_processeur)."""
+    pistes, nom = separer_pistes(son, qualite, signaler, arret, debut, fin)
+    voix = pistes["vocals"]
+    musique = sum(p for n, p in pistes.items() if n != "vocals")
+    return musique, voix, nom
+
+
+def separer_pistes(son, qualite, signaler, arret, debut=10, fin=90):
+    """Sépare le son en 4 pistes. Renvoie ({« drums », « bass », « other », « vocals »}, processeur)."""
     import torch
     from demucs import apply as demucs_apply
     from demucs.pretrained import get_model
@@ -156,9 +164,7 @@ def separer(son, qualite, signaler, arret, debut=10, fin=90):
         nom = "processeur"
         sources = calculer("cpu")
     sources = (sources * ecart + moyenne).cpu().numpy()
-    voix = sources[modele.sources.index("vocals")]
-    musique = sources.sum(0) - voix
-    return musique, voix, nom
+    return {n: sources[i] for i, n in enumerate(modele.sources)}, nom
 
 
 # ------------------------------------------------------------------ tout enchaîner
@@ -166,7 +172,8 @@ def traiter(entree, dossier_sortie=DOSSIER_RESULTATS, garder="les2", format_sort
             qualite="normale", faire_video=True, signaler=None, arret=None):
     """Traite un fichier ou un lien. Renvoie la liste des fichiers créés.
 
-    garder : « musique » (sans voix), « voix » (voix seule) ou « les2 ».
+    garder : « musique » (sans voix), « voix » (voix seule), « les2 », ou « kit » (kit BeatLab :
+    samples découpés + rythme, voir kit_beatlab.py).
     """
     import threading
     signaler = signaler or (lambda texte, pct=None: print(texte))
@@ -189,6 +196,14 @@ def traiter(entree, dossier_sortie=DOSSIER_RESULTATS, garder="les2", format_sort
 
         signaler("Lecture du son…", 10)
         son = lire_audio(ffmpeg, fichier)
+        if garder == "kit":
+            import kit_beatlab
+            pistes, processeur = separer_pistes(son, qualite, signaler, arret, 10, 75)
+            chemin, resume = kit_beatlab.creer_kit(pistes, titre, dossier_sortie, signaler, arret)
+            details = ", ".join("%d %s" % (n, c) for c, n in resume["par_categorie"].items())
+            signaler("Kit créé : %d sons (%s), tempo %s BPM (calcul : %s)."
+                     % (resume["samples"], details, resume["bpm"], processeur), 100)
+            return [chemin]
         musique, voix, processeur = separer(son, qualite, signaler, arret)
 
         signaler("Enregistrement des fichiers…", 92)

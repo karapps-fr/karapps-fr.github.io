@@ -1,6 +1,6 @@
 ==============================================================
   ENLÈVE VOIX — LISEZ-MOI
-  Version 1.0 du 05/12/2026
+  Version 1.1 du 06/12/2026
 ==============================================================
 
 Ce logiciel sépare la voix et la musique d'une chanson, grâce à
@@ -16,7 +16,10 @@ Il crée au choix :
  - « Titre (sans voix) » : la musique sans le chant (karaoké) ;
  - « Titre (voix seule) » : le chant seul (a cappella) ;
  - pour une vidéo du PC : aussi « Titre (sans voix).mp4 », la même
-   vidéo avec la musique sans voix.
+   vidéo avec la musique sans voix ;
+ - ou « Titre - kit BeatLab.zip » : la chanson découpée en sons
+   (kicks, snares, hi-hats, notes de basse, boucles d'instruments)
+   avec son tempo et son rythme, prêt à importer dans BeatLab.
 
 
 --------------------------------------------------------------
@@ -50,7 +53,9 @@ beaucoup plus rapide, mais elle n'est pas obligatoire.
  1) Lancer « Enlève voix ».
  2) « Choisir un fichier… », ou copier un lien puis « Coller un lien ».
  3) Choisir ce qu'on veut : musique sans voix + voix seule, ou
-    l'un des deux.
+    l'un des deux, ou « Un kit BeatLab » (le bouton devient alors
+    « Créer le kit » ; le format MP3/WAV et la vidéo ne comptent
+    pas : les sons du kit sont toujours en WAV).
  4) Format : MP3 (léger) ou WAV (qualité studio, plus lourd).
     Qualité : « Normale » suffit presque toujours. « Meilleure » est
     un peu plus propre, mais environ 4 fois plus lente.
@@ -99,6 +104,7 @@ beaucoup plus rapide, mais elle n'est pas obligatoire.
 
  enleve_voix.pyw     le logiciel (fenêtre)
  separation.py       le moteur (lecture, Demucs, enregistrement).
+ kit_beatlab.py      découpe en sons, tempo et rythme (kit BeatLab)
                      Test sans fenêtre :
                      env\Scripts\python.exe separation.py "fichier.mp3"
  installer.bat       installe tout sur un nouveau PC
@@ -113,6 +119,15 @@ beaucoup plus rapide, mais elle n'est pas obligatoire.
  6. HISTORIQUE DES VERSIONS
 --------------------------------------------------------------
 
+ 1.1 – 06/12/2026  Nouveau choix « Un kit BeatLab » : la batterie,
+                   la basse et les autres instruments sont séparés,
+                   chaque coup est reconnu (kick, snare, hi-hat,
+                   percussion), les sons semblables sont regroupés,
+                   le tempo est mesuré et le rythme recopié sur une
+                   grille de 2 mesures. Fichier à copier :
+                   enleve_voix.pyw, separation.py, kit_beatlab.py.
+                   Rappel : sons tirés de chansons du commerce =
+                   usage personnel uniquement.
  1.0 – 05/12/2026  Première version : séparation voix / musique
                    avec Demucs (htdemucs, ou htdemucs_ft en qualité
                    « Meilleure »), fichier ou lien, MP3 ou WAV,

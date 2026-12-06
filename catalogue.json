@@ -23,10 +23,10 @@
     {
       "id": "enleve-voix",
       "nom": "Enlève voix",
-      "description": "Séparer la voix et la musique d'une chanson (fichier ou lien) grâce à l'IA Demucs : karaoké, a cappella, vidéo sans voix.",
+      "description": "Séparer la voix et la musique d'une chanson (fichier ou lien) grâce à l'IA Demucs : karaoké, a cappella, vidéo sans voix, ou kit de sons pour BeatLab.",
       "icone": "EV",
       "couleur": "#0c8599",
-      "version": "1.0",
+      "version": "1.1",
       "genre": "windows",
       "source": "D:\\Claude\\EnleveVoix",
       "exclure": ["env", "modeles", "Résultats", "__pycache__"],
