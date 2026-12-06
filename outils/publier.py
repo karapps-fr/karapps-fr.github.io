@@ -275,6 +275,9 @@ def generer_site(catalogue):
               "applis": [{k: v for k, v in a.items() if k in CHAMPS_PUBLICS} for a in catalogue["applis"]]}
     with open(os.path.join(DOCS, "catalogue.json"), "w", encoding="utf-8") as f:
         json.dump(public, f, ensure_ascii=False, indent=1)
+    # La page d'accueil du site est la même interface que le lanceur (mode « site »)
+    shutil.copyfile(os.path.join(RACINE, "lanceur", "interface.html"), os.path.join(DOCS, "index.html"))
+    print("  accueil : %s/ (interface du lanceur)" % catalogue["site"])
     for appli in catalogue["applis"]:
         dossier = os.path.join(DOCS, appli["id"])
         os.makedirs(dossier, exist_ok=True)

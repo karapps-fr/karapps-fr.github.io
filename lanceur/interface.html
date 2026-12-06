@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="jeton" content="__JETON__">
+<title>Karapps</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234c6ef5'/%3E%3Ctext x='32' y='44' font-family='Segoe UI,Arial' font-size='36' font-weight='700' fill='white' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<!-- Interface unique de Karapps : lanceur Windows (serveur local 127.0.0.1) et site karapps-fr.github.io -->
+<style>
+:root{--fond:#16181d;--cote:#0f1115;--carte:#1f232b;--survol:#262b35;--ligne:#2a2f3a;--texte:#e9ecef;--doux:#8b93a1;--accent:#4c6ef5;--accent2:#5c7cfa;--jaune:#fab005;--rouge:#ff6b6b;--vert:#51cf66}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--texte);font-family:"Segoe UI",system-ui,sans-serif;font-size:14px}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+.ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:15px;flex:none;letter-spacing:.3px}
+/* verrou */
+#verrou{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.boite{background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:32px 30px;width:min(380px,100%);display:flex;flex-direction:column;align-items:center;gap:12px}
+.boite h1{margin:4px 0 0;font-size:22px;font-weight:600}
+.boite p{margin:0;color:var(--doux);font-size:13px}
+.champ{width:100%;background:#12151a;border:1px solid var(--ligne);border-radius:10px;padding:11px 12px;outline:none}
+.champ:focus{border-color:var(--accent)}
+.case{display:flex;gap:8px;align-items:flex-start;color:var(--doux);font-size:12.5px;width:100%;cursor:pointer}
+.case input{margin-top:2px;accent-color:var(--accent)}
+.bouton{background:var(--accent);color:#fff;border-radius:9px;padding:9px 16px;font-weight:500;transition:.12s}
+.bouton:hover{background:var(--accent2)}
+.bouton.large{width:100%;padding:11px}
+.bouton.maj{background:var(--jaune);color:#2b1d00}
+.bouton.maj:hover{background:#ffc53d}
+.bouton.contour{background:transparent;border:1px solid #3a4150;color:#c9d0db}
+.bouton.contour:hover{background:var(--survol)}
+.bouton.attente{background:var(--survol);color:var(--doux);cursor:default}
+.erreur{color:var(--rouge);font-size:13px;min-height:18px}
+/* application */
+#app{display:grid;grid-template-columns:220px 1fr;height:100vh}
+#cote{background:var(--cote);display:flex;flex-direction:column;padding:18px 12px;gap:4px;border-right:1px solid #1a1d23}
+.marque{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.marque .ic{width:32px;height:32px;border-radius:9px;font-size:15px;background:var(--accent)}
+.marque b{font-size:17px;font-weight:600}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#aab2bf;text-align:left;width:100%}
+.nav:hover{background:#181b21;color:var(--texte)}
+.nav.on{background:#252a33;color:#fff}
+.nav svg{width:18px;height:18px;flex:none}
+.pastille{margin-left:auto;background:var(--jaune);color:#2b1d00;border-radius:9px;padding:0 7px;font-size:11.5px;font-weight:600}
+.bas{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid #1a1d23;padding-top:10px}
+.bas .nav{font-size:13px;padding:7px 10px}
+.version{color:#5f6775;font-size:11.5px;padding:8px 10px 0}
+#principal{overflow:auto;padding:22px 26px 40px}
+.entete{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.entete h2{margin:0;font-size:20px;font-weight:600}
+.entete .nb{color:var(--doux);font-size:13px}
+.recherche{margin-left:auto;display:flex;align-items:center;gap:8px;background:#12151a;border:1px solid var(--ligne);border-radius:10px;padding:0 12px;width:min(300px,100%)}
+.recherche:focus-within{border-color:var(--accent)}
+.recherche input{background:none;border:0;outline:none;padding:9px 0;width:100%}
+.recherche svg{width:16px;height:16px;color:var(--doux);flex:none}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:12px;padding:16px;display:flex;gap:14px;transition:.12s;min-height:116px}
+.carte:hover{background:var(--survol);border-color:#343a47}
+.carte.absente .ic{filter:grayscale(1);opacity:.55}
+.corps{flex:1;min-width:0;display:flex;flex-direction:column}
+.titre{display:flex;align-items:center;gap:8px}
+.titre b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etiquette{font-size:11px;color:var(--doux);background:#2a2f3a;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.etiquette.prive{color:#b197fc;background:#2b2440}
+.desc{color:var(--doux);font-size:12.5px;margin:4px 0 12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.actions{margin-top:auto;display:flex;align-items:center;gap:8px}
+.actions .bouton{padding:6px 14px;font-size:13px}
+.plus{margin-left:auto;width:30px;height:30px;border-radius:8px;color:var(--doux);display:flex;align-items:center;justify-content:center}
+.plus:hover{background:#30364a;color:var(--texte)}
+.info{font-size:12px;color:var(--doux)}
+.info.maj{color:var(--jaune)}
+.vide{color:var(--doux);padding:40px 0;text-align:center}
+.aide{margin-top:26px;color:#6b7381;font-size:12.5px;line-height:1.6;border-top:1px solid var(--ligne);padding-top:14px}
+/* menu, fenêtre, message */
+#menu{position:fixed;background:#232832;border:1px solid #363c4a;border-radius:10px;padding:5px;min-width:230px;z-index:20;box-shadow:0 10px 30px #0008}
+#menu button{display:block;width:100%;text-align:left;padding:8px 12px;border-radius:7px;color:#d5dae2;font-size:13px}
+#menu button:hover{background:#2f3542;color:#fff}
+#voile{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}
+#voile .boite{align-items:stretch;text-align:left}
+#voile h3{margin:0;font-size:17px;font-weight:600}
+#voile .ligne{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#2b3140;border:1px solid #3b4254;color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:40}
+#toast.ok{opacity:1;transform:translateX(-50%)}
+@media (max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100vh}#cote{flex-direction:row;flex-wrap:wrap;padding:10px}.marque{padding:0 8px}.bas{display:none}#principal{padding:16px}.grille{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<form id="verrou" hidden>
+  <div class="boite">
+    <div class="ic" style="background:var(--accent);width:58px;height:58px;border-radius:16px;font-size:26px">K</div>
+    <h1>Karapps</h1>
+    <p>Entre ton mot de passe maître</p>
+    <input class="champ" type="password" id="mdp" placeholder="Mot de passe maître" autocomplete="current-password">
+    <label class="case"><input type="checkbox" id="memoriser"><span id="texteMemoriser"></span></label>
+    <button class="bouton large" id="ouvrir" type="submit">Déverrouiller</button>
+    <div class="erreur" id="erreur"></div>
+  </div>
+</form>
+
+<div id="app" hidden>
+  <aside id="cote">
+    <div class="marque"><div class="ic">K</div><b>Karapps</b></div>
+    <button class="nav" data-vue="applis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Mes applis</button>
+    <button class="nav" data-vue="prive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Privé</button>
+    <button class="nav" data-vue="maj" id="navMaj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>Mises à jour<span class="pastille" id="nbMaj" hidden></span></button>
+    <div class="bas">
+      <button class="nav" id="installerKarapps" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/></svg>Installer sur ce PC</button>
+      <button class="nav" id="boutonSite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16"/></svg><span id="texteSite">Site Karapps</span></button>
+      <button class="nav" id="actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12a7 7 0 1 1-2.1-5M19 5v4h-4"/></svg>Actualiser</button>
+      <button class="nav" id="verrouiller"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0"/></svg>Verrouiller</button>
+      <div class="version" id="version"></div>
+    </div>
+  </aside>
+  <main id="principal">
+    <div class="entete">
+      <h2 id="titreVue"></h2><span class="nb" id="nbVue"></span>
+      <label class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="recherche" placeholder="Rechercher une appli…"></label>
+    </div>
+    <div class="grille" id="grille"></div>
+    <div class="aide" id="aide"></div>
+  </main>
+</div>
+
+<div id="menu" hidden></div>
+<div id="voile" hidden><div class="boite"><h3 id="voileTitre"></h3><p id="voileTexte"></p><div class="ligne"><button class="bouton contour" id="voileNon">Annuler</button><button class="bouton" id="voileOui">Continuer</button></div></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const LOCAL = location.hostname === "127.0.0.1";
+const JETON = document.querySelector('meta[name="jeton"]').content;
+const DEPOT_DEFAUT = "karapps-fr/karapps-fr.github.io";
+let etat = null, vue = "applis", attente = null;
+
+/* ---------- petits outils ---------- */
+function toast(texte) {
+  const t = $("toast"); t.textContent = texte; t.classList.add("ok");
+  clearTimeout(toast.m); toast.m = setTimeout(() => t.classList.remove("ok"), 2600);
+}
+function demander(titre, texte, oui) {
+  return new Promise((ok) => {
+    $("voileTitre").textContent = titre; $("voileTexte").textContent = texte; $("voileOui").textContent = oui || "Continuer";
+    $("voile").hidden = false;
+    $("voileOui").onclick = () => { $("voile").hidden = true; ok(true); };
+    $("voileNon").onclick = () => { $("voile").hidden = true; ok(false); };
+  });
+}
+async function copier(texte, message) {
+  try { await navigator.clipboard.writeText(texte); toast(message || "Lien copié"); }
+  catch (e) { prompt("Copie ce lien :", texte); }
+}
+const el = (tag, cls, texte) => { const e = document.createElement(tag); if (cls) e.className = cls; if (texte != null) e.textContent = texte; return e; };
+
+/* ---------- mode lanceur : le serveur local fait le travail ---------- */
+async function api(chemin, corps) {
+  const r = await fetch("/api/" + chemin, {method: corps === undefined ? "GET" : "POST", cache: "no-store",
+    headers: {"X-Karapps": JETON, "Content-Type": "application/json"}, body: corps === undefined ? undefined : JSON.stringify(corps)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.erreur || "Erreur " + r.status);
+  return d;
+}
+
+/* ---------- mode site : tout se passe dans le navigateur ---------- */
+const site = {catalogue: null, coffre: null, prive: null};
+const versOctets = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+const versB64 = (o) => btoa(String.fromCharCode(...new Uint8Array(o)));
+async function lireJson(nom) {
+  const r = await fetch(nom + "?t=" + Date.now(), {cache: "no-store"});
+  if (!r.ok) throw new Error(nom + " introuvable");
+  return r.json();
+}
+async function deriverCle(mdp, c) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(mdp), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: versOctets(c.sel), iterations: c.tours}, base, 256));
+}
+async function ouvrirCoffre(cle) {
+  const k = await crypto.subtle.importKey("raw", cle, "AES-GCM", false, ["decrypt"]);
+  const clair = await crypto.subtle.decrypt({name: "AES-GCM", iv: versOctets(site.coffre.nonce)}, k, versOctets(site.coffre.donnees));
+  return JSON.parse(new TextDecoder().decode(clair)).applis || [];
+}
+function etatSite() {
+  const c = site.catalogue, depot = c.depot || DEPOT_DEFAUT;
+  const base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
+  const publiques = c.applis.map((a) => ({
+    cle: "p:" + a.id, nom: a.nom, description: a.description, icone: a.icone, couleur: a.couleur, version: a.version,
+    genre: a.genre, partage: base + a.id + "/",
+    action: a.genre === "web" ? "ouvrir" : "telecharger",
+    adresse: a.genre === "web" ? base + a.id + "/app.html" : "https://github.com/" + depot + "/releases/latest/download/" + a.id + "-installation.exe",
+  }));
+  const prive = (site.prive || []).map((a, i) => ({
+    cle: "x:" + i, nom: a.nom, description: a.description, icone: a.icone, couleur: a.couleur, prive: true,
+    action: a.type === "web" ? "ouvrir" : "ailleurs", adresse: a.cible,
+  }));
+  return {version: c.version_karapps, publiques, prive, verrouille: site.prive === null,
+          installeur: "https://github.com/" + depot + "/releases/latest/download/karapps-installation.exe"};
+}
+
+/* ---------- chargement et verrou ---------- */
+async function charger() {
+  if (LOCAL) { etat = await api("etat"); }
+  else {
+    if (!site.catalogue) [site.catalogue, site.coffre] = await Promise.all([lireJson("catalogue.json"), lireJson("coffre.json")]);
+    if (site.prive === null) {
+      const garde = JSON.parse(localStorage.getItem("karapps-cle") || "null");
+      if (garde && garde.sel === site.coffre.sel) {
+        try { site.prive = await ouvrirCoffre(versOctets(garde.cle)); } catch (e) { localStorage.removeItem("karapps-cle"); }
+      }
+    }
+    etat = etatSite();
+  }
+  afficher();
+}
+
+function afficher() {
+  if (etat.verrouille) {
+    $("app").hidden = true; $("verrou").hidden = false;
+    if (etat.message) $("erreur").textContent = etat.message;
+    $("mdp").focus();
+    return;
+  }
+  $("verrou").hidden = true; $("app").hidden = false;
+  const maj = etat.publiques.filter((a) => a.action === "maj" || a.action === "installation");
+  $("navMaj").hidden = !LOCAL;
+  $("nbMaj").hidden = !maj.filter((a) => a.action === "maj").length;
+  $("nbMaj").textContent = maj.filter((a) => a.action === "maj").length;
+  $("installerKarapps").hidden = LOCAL;
+  $("texteSite").textContent = LOCAL ? "Site Karapps" : "Partager Karapps";
+  $("version").textContent = "Karapps " + etat.version + (etat.hors_ligne ? " · hors ligne" : "");
+  document.querySelectorAll(".nav[data-vue]").forEach((b) => b.classList.toggle("on", b.dataset.vue === vue));
+  grille();
+}
+
+function grille() {
+  const titres = {applis: "Mes applis", prive: "Privé", maj: "Mises à jour"};
+  let liste = vue === "prive" ? etat.prive : vue === "maj" ? etat.publiques.filter((a) => a.action === "maj" || a.action === "installation") : etat.publiques;
+  const q = $("recherche").value.trim().toLowerCase();
+  if (q) liste = [...etat.publiques, ...etat.prive].filter((a) => (a.nom + " " + (a.description || "")).toLowerCase().includes(q));
+  $("titreVue").textContent = q ? "Recherche" : titres[vue];
+  $("nbVue").textContent = liste.length + (liste.length > 1 ? " applis" : " appli");
+  const g = $("grille"); g.innerHTML = "";
+  if (!liste.length) {
+    g.append(el("div", "vide", q ? "Aucune appli ne correspond." : vue === "maj" ? "Tout est à jour." : "Aucune appli ici."));
+  }
+  for (const a of liste) g.append(carte(a));
+  $("aide").textContent = LOCAL
+    ? "Clic droit ou ⋯ sur une carte : installer, mettre à jour, ouvrir le dossier, copier le lien de partage."
+    : "Les applis Windows se téléchargent ici et s'ouvrent ensuite depuis le lanceur Karapps installé sur le PC. « Partager » copie le lien d'une seule appli.";
+}
+
+function carte(a) {
+  const c = el("div", "carte" + (a.action === "installer" ? " absente" : ""));
+  const ic = el("div", "ic", (a.icone || a.nom || "?").slice(0, 2)); ic.style.background = a.couleur || "#495057";
+  const corps = el("div", "corps");
+  const titre = el("div", "titre"); titre.append(el("b", "", a.nom));
+  if (a.prive) titre.append(el("span", "etiquette prive", "Privé"));
+  else if (a.genre === "web") titre.append(el("span", "etiquette", "Web"));
+  else if (a.version) titre.append(el("span", "etiquette", "v" + (a.version_installee || a.version)));
+  const desc = el("div", "desc", a.description || ""); desc.title = a.description || "";
+  const actions = el("div", "actions");
+  const b = el("button", "bouton");
+  const textes = {ouvrir: "Ouvrir", installer: "Installer", maj: "Mettre à jour", telecharger: "Télécharger", installation: "Installation…", ailleurs: "Sur le PC", introuvable: "Introuvable"};
+  b.textContent = textes[a.action] || "Ouvrir";
+  if (a.action === "maj") b.classList.add("maj");
+  if (a.action === "installer" || a.action === "telecharger") b.classList.add("contour");
+  if (a.action === "installation" || a.action === "ailleurs" || a.action === "introuvable") b.classList.add("attente");
+  b.onclick = () => agir(a, a.action);
+  actions.append(b);
+  if (a.action === "maj") actions.append(el("span", "info maj", "v" + a.version + " disponible"));
+  else if (a.action === "installer") actions.append(el("span", "info", "Pas installé" + (a.taille ? " · " + a.taille : "")));
+  const plus = el("button", "plus", "⋯"); plus.title = "Plus d'options";
+  plus.onclick = (e) => { e.stopPropagation(); menu(a, e.clientX, e.clientY); };
+  actions.append(plus);
+  corps.append(titre, desc, actions);
+  c.append(ic, corps);
+  c.oncontextmenu = (e) => { e.preventDefault(); menu(a, e.clientX, e.clientY); };
+  c.ondblclick = () => { if (a.action === "ouvrir") agir(a, "ouvrir"); };
+  return c;
+}
+
+function menu(a, x, y) {
+  const m = $("menu"); m.innerHTML = "";
+  const ajout = (texte, f) => { const b = el("button", "", texte); b.onclick = () => { m.hidden = true; f(); }; m.append(b); };
+  if (a.action === "ouvrir" || a.action === "maj") ajout("Ouvrir", () => agir(a, "ouvrir"));
+  if (LOCAL && a.installable) ajout(a.action === "installer" ? "Installer" : "Réinstaller / mettre à jour", () => agir(a, a.action === "installer" ? "installer" : "maj"));
+  if (LOCAL && a.dossier) ajout("Ouvrir le dossier de l'appli", () => api("dossier", {cle: a.cle}).catch((e) => toast(e.message)));
+  if (!LOCAL && a.action === "telecharger") ajout("Télécharger l'installeur", () => agir(a, "telecharger"));
+  if (a.partage) ajout("Copier le lien de partage", () => copier(a.partage, "Lien de partage copié"));
+  else if (a.adresse && a.prive) ajout("Copier l'adresse", () => copier(a.adresse, "Adresse copiée"));
+  if (!m.children.length) return;
+  m.hidden = false;
+  m.style.left = Math.min(x, innerWidth - m.offsetWidth - 8) + "px";
+  m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + "px";
+}
+document.addEventListener("click", () => { $("menu").hidden = true; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { $("menu").hidden = true; $("voile").hidden = true; } });
+
+async function agir(a, action) {
+  try {
+    if (!LOCAL) {
+      if (action === "ouvrir" || action === "telecharger") window.open(a.adresse, "_blank");
+      else if (action === "ailleurs") toast("Cette appli s'ouvre depuis le lanceur Karapps du PC.");
+      return;
+    }
+    if (action === "installer" || action === "maj") {
+      const oui = await demander(action === "maj" ? "Mettre à jour « " + a.nom + " » ?" : "Installer « " + a.nom + " » ?",
+        action === "maj" ? "La version " + a.version + " va être téléchargée et installée."
+                         : "L'installeur va être téléchargé depuis GitHub." + (a.taille ? " Taille : " + a.taille + "." : ""),
+        action === "maj" ? "Mettre à jour" : "Installer");
+      if (!oui) return;
+      await api("installer", {cle: a.cle});
+      toast("Téléchargement de « " + a.nom + " »…");
+      await charger(); suivre();
+    } else if (action === "ouvrir") {
+      await api("ouvrir", {cle: a.cle});
+      toast("Ouverture de « " + a.nom + " »…");
+    } else if (action === "introuvable") toast("Introuvable sur ce PC.");
+  } catch (e) { toast(e.message); }
+}
+
+function suivre() {
+  clearTimeout(attente);
+  if (etat && etat.publiques.some((a) => a.action === "installation"))
+    attente = setTimeout(async () => { await charger().catch(() => {}); suivre(); }, 2000);
+}
+
+/* ---------- câblage ---------- */
+$("texteMemoriser").textContent = LOCAL ? "Se souvenir sur ce PC (protégé par ta session Windows)"
+                                        : "Rester déverrouillé sur cet appareil (seulement sur un appareil personnel)";
+$("memoriser").checked = LOCAL;
+$("verrou").onsubmit = async (e) => {
+  e.preventDefault();
+  const mdp = $("mdp").value;
+  if (!mdp) { $("erreur").textContent = "Entre le mot de passe."; return; }
+  $("erreur").textContent = "Vérification…"; $("ouvrir").disabled = true;
+  try {
+    if (LOCAL) await api("deverrouiller", {mdp, memoriser: $("memoriser").checked});
+    else {
+      const cle = await deriverCle(mdp, site.coffre);
+      site.prive = await ouvrirCoffre(cle);
+      if ($("memoriser").checked) localStorage.setItem("karapps-cle", JSON.stringify({sel: site.coffre.sel, cle: versB64(cle)}));
+    }
+    $("mdp").value = ""; $("erreur").textContent = "";
+    await charger();
+  } catch (err) { $("erreur").textContent = "Mot de passe incorrect."; }
+  $("ouvrir").disabled = false;
+};
+document.querySelectorAll(".nav[data-vue]").forEach((b) => b.onclick = () => { vue = b.dataset.vue; $("recherche").value = ""; afficher(); });
+$("recherche").oninput = grille;
+$("verrouiller").onclick = async () => {
+  if (LOCAL) await api("verrouiller", {}); else { localStorage.removeItem("karapps-cle"); site.prive = null; }
+  etat = null; vue = "applis"; await charger();
+};
+$("actualiser").onclick = async () => {
+  if (LOCAL) await api("actualiser", {}); else { site.catalogue = null; }
+  await charger(); toast("Liste à jour");
+};
+$("boutonSite").onclick = () => LOCAL ? api("site", {}) : copier(location.href.replace(/[?#].*$/, ""), "Adresse du site copiée");
+$("installerKarapps").onclick = () => window.open(etat.installeur, "_blank");
+if (LOCAL) setInterval(() => fetch("/api/vie", {cache: "no-store"}).catch(() => {}), 20000);
+window.addEventListener("focus", () => { if (etat && !etat.verrouille) charger().catch(() => {}); });
+
+charger().then(suivre).catch((e) => {
+  document.body.innerHTML = '<div style="padding:40px;color:#ff6b6b;font-family:Segoe UI">Impossible de charger Karapps : ' + e.message + '</div>';
+});
+</script>
+</body>
+</html>

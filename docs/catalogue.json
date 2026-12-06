@@ -1,5 +1,5 @@
 {
- "version_karapps": "2.0.1",
+ "version_karapps": "2.1",
  "depot": "karapps-fr/karapps-fr.github.io",
  "applis": [
   {
@@ -63,7 +63,7 @@
    "description": "Dessiner une maison en 3D : murs, toit, rampants, niveaux décalés. Logiciel Windows, marche sans internet, maison enregistrée automatiquement dans Documents\\Maison 3D.",
    "icone": "3D",
    "couleur": "#2f9e44",
-   "version": "2.0",
+   "version": "2.0.1",
    "genre": "windows",
    "lancer": {
     "fichier": "Maison3D.exe"

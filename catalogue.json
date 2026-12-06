@@ -2,7 +2,7 @@
   "_aide": "Catalogue PUBLIC des applis Karapps (visible par tous). Les applis privées sont dans prive/prive.json, chiffré dans docs/coffre.json. Pour ajouter une appli : copier un bloc, changer les valeurs, puis lancer outils/publier.py. Incrémenter « version » à chaque nouvelle version d'une appli.",
   "site": "https://karapps-fr.github.io",
   "depot": "karapps-fr/karapps-fr.github.io",
-  "version_karapps": "2.0.1",
+  "version_karapps": "2.1",
   "applis": [
     {
       "id": "telechargeur-videos",
@@ -68,7 +68,7 @@
       "description": "Dessiner une maison en 3D : murs, toit, rampants, niveaux décalés. Logiciel Windows, marche sans internet, maison enregistrée automatiquement dans Documents\\Maison 3D.",
       "icone": "3D",
       "couleur": "#2f9e44",
-      "version": "2.0",
+      "version": "2.0.1",
       "genre": "windows",
       "source": "D:\\Claude\\Maison3D\\logiciel\\dist\\Maison3D",
       "lancer": {"fichier": "Maison3D.exe"},

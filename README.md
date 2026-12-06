@@ -54,6 +54,10 @@ Sur le site : bouton « Partager » de la tuile.
 | `outils/` | `publier.py` (publication) et `coffre.pyw` (mot de passe maître) |
 
 ## Historique des versions
+- **2.1 — 06/12/2026** : nouveau design sombre « cartes détaillées » (menu Mes applis / Privé / Mises à jour,
+  recherche, bouton d'action sur chaque carte). Le lanceur et le site utilisent la même page
+  (`lanceur/interface.html`) ; le lanceur l'affiche dans une fenêtre Edge via un petit serveur local protégé
+  par un jeton. Maison 3D 2.0.1 : démarrage plus fiable.
 - **06/12/2026** : Maison 3D 2.0 devient un logiciel Windows (installeur, marche sans internet,
   maison enregistrée automatiquement dans `Documents\Maison 3D` avec une copie de sécurité par jour).
 - **05/12/2026** : BeatLab devient une appli publique (page dans le navigateur, export WAV direct).

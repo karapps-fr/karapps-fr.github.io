@@ -2,8 +2,8 @@
 [Setup]
 AppId=Karapps
 AppName=Karapps
-AppVersion=2.0.1
-AppVerName=Karapps 2.0.1
+AppVersion=2.1
+AppVerName=Karapps 2.1
 AppPublisher=Karapps
 AppPublisherURL=https://karapps-fr.github.io
 DefaultDirName={sd}\Karapps

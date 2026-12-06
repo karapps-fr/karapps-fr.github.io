@@ -1,39 +1,44 @@
 # -*- coding: utf-8 -*-
 """Karapps : le lanceur de toutes les applis de Jérôme, verrouillé par mot de passe maître.
 
+Depuis la 2.1 l'interface est la page « interface.html » (la même que le site), affichée dans une
+fenêtre d'application Edge. Ce programme est un petit serveur local (127.0.0.1) qui fait le travail
+que la page ne peut pas faire : lire le registre, lancer et installer les applis, ouvrir le coffre.
+
 - Les applis publiques viennent du catalogue en ligne (karapps-fr.github.io/catalogue.json).
 - Les applis privées sont dans le coffre chiffré (coffre.json), lisible seulement avec le mot de passe.
-- Une appli Windows absente du PC propose « Installer » ; une appli plus ancienne que le
-  catalogue propose « Mettre à jour ».
+- Sécurité : le serveur n'écoute que 127.0.0.1, vérifie l'en-tête Host et exige un jeton secret tiré
+  au hasard à chaque démarrage (une page web étrangère ne peut donc rien lui demander).
 """
+import ctypes
+import http.server
 import json
-import math
 import os
+import secrets
+import socketserver
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import urllib.request
 import webbrowser
 import winreg
-import tkinter as tk
-from tkinter import messagebox, ttk
 
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, DOSSIER)
 import coffre  # noqa: E402
 
-VERSION = "2.0.1"
+VERSION = "2.1"
 SITE = "https://karapps-fr.github.io"
 TELECHARGEMENTS = "https://github.com/karapps-fr/karapps-fr.github.io/releases/latest/download/"
 RACINE = os.path.dirname(DOSSIER)  # dossier choisi à l'installation (ex. C:\Karapps)
 CACHE = coffre.DOSSIER_LOCAL
-FICHIER_ICONE = os.path.join(DOSSIER, "karapps.ico")
 CHEMINS_PERSO = os.path.join(DOSSIER, "chemins.json")  # facultatif : emplacements forcés (PC de développement)
-
-FOND, TUILE, TUILE_SURVOL = "#f1f3f5", "#ffffff", "#e7f5ff"
-TEXTE, TEXTE_DOUX, ROUGE, VERT = "#212529", "#868e96", "#c92a2a", "#2b8a3e"
-COLONNES = 3
+PORT = 47812
+ADRESSE = "http://127.0.0.1:%d/" % PORT
+PROFIL_FENETRE = os.path.join(CACHE, "fenetre")
+JETON = secrets.token_urlsafe(24)
 SANS_FENETRE = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -43,7 +48,7 @@ def telecharger_json(nom):
     os.makedirs(CACHE, exist_ok=True)
     copie = os.path.join(CACHE, nom)
     try:
-        with urllib.request.urlopen(SITE + "/" + nom + "?t=" + str(os.getpid()), timeout=6) as r:
+        with urllib.request.urlopen(SITE + "/" + nom + "?t=" + str(time.time()), timeout=6) as r:
             donnees = json.loads(r.read().decode("utf-8"))
         with open(copie, "w", encoding="utf-8") as f:
             json.dump(donnees, f, ensure_ascii=False)
@@ -120,277 +125,294 @@ def lancer_commande(commande, dossier):
     if commande[0] == "@":
         os.startfile(commande[1])
     else:
-        subprocess.Popen([a for a in commande if a], cwd=dossier,
-                         creationflags=subprocess.DETACHED_PROCESS)
+        subprocess.Popen([a for a in commande if a], cwd=dossier, creationflags=subprocess.DETACHED_PROCESS)
 
 
-# ------------------------------------------------------------------ dessin
-def rectangle_arrondi(canvas, x1, y1, x2, y2, r, **options):
-    points = [x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r, x2, y2 - r, x2, y2,
-              x2 - r, y2, x1 + r, y2, x1, y2, x1, y2 - r, x1, y1 + r, x1, y1]
-    return canvas.create_polygon(points, smooth=True, **options)
-
-
-def dessiner_icone(canvas, appli, taille, images, grise=False):
-    icone = appli.get("icone", "") or appli.get("nom", "?")[:2]
-    if icone.lower().endswith(".png") and os.path.exists(icone):
-        try:
-            image = tk.PhotoImage(file=icone)
-            image = image.subsample(max(1, math.ceil(max(image.width(), image.height()) / taille)))
-            images.append(image)
-            canvas.create_image(taille // 2, taille // 2, image=image)
-            return
-        except tk.TclError:
-            icone = appli.get("nom", "?")[:2]
-    rectangle_arrondi(canvas, 2, 2, taille - 2, taille - 2, 14,
-                      fill="#adb5bd" if grise else appli.get("couleur", "#495057"), outline="")
-    canvas.create_text(taille // 2, taille // 2, text=icone[:2], fill="white",
-                       font=("Segoe UI", 18 if len(icone) > 1 else 22, "bold"))
-
-
-# ------------------------------------------------------------------ fenêtre
-class Karapps(tk.Tk):
+# ------------------------------------------------------------------ état du lanceur
+class Lanceur:
     def __init__(self):
-        super().__init__()
-        self.title("Karapps")
-        self.configure(bg=FOND)
-        self.minsize(860, 460)
-        if os.path.exists(FICHIER_ICONE):
-            try:
-                self.iconbitmap(FICHIER_ICONE)
-            except tk.TclError:
-                pass
-        self.images, self.prive, self.catalogue, self.coffre = [], [], None, None
-        self.zone = tk.Frame(self, bg=FOND)
-        self.zone.pack(fill="both", expand=True)
-        self.after(50, self.demarrer)
+        self.verrou = threading.Lock()
+        self.catalogue = self.coffre = None
+        self.en_ligne = False
+        self.prive = None  # None = verrouillé
+        self.message = ""
+        self.installations = set()
+        self.pret = threading.Event()
+        threading.Thread(target=self.charger, daemon=True).start()
 
-    def vider(self):
-        for enfant in self.zone.winfo_children():
-            enfant.destroy()
-
-    # ---------------------------------------------- verrou
-    def demarrer(self):
-        self.catalogue, en_ligne = telecharger_json("catalogue.json")
+    def charger(self):
+        self.catalogue, self.en_ligne = telecharger_json("catalogue.json")
         self.coffre, _ = telecharger_json("coffre.json")
-        self.en_ligne = en_ligne
-        if self.coffre:
+        if self.coffre and self.prive is None:
             cle = coffre.cle_memorisee(self.coffre["sel"])
             if cle:
                 try:
                     self.prive = coffre.ouvrir_avec_cle(self.coffre, cle).get("applis", [])
-                    self.afficher_applis()
-                    return
                 except coffre.MauvaisMotDePasse:
                     coffre.oublier_cle()
-        self.ecran_verrou()
+        self.pret.set()
 
-    def ecran_verrou(self, message=""):
-        self.vider()
-        self.geometry("520x380")
-        cadre = tk.Frame(self.zone, bg=FOND)
-        cadre.place(relx=0.5, rely=0.45, anchor="center")
-        logo = tk.Canvas(cadre, width=72, height=72, bg=FOND, highlightthickness=0)
-        dessiner_icone(logo, {"icone": "K", "couleur": "#1c7ed6"}, 72, self.images)
-        logo.pack(pady=(0, 10))
-        tk.Label(cadre, text="Karapps", bg=FOND, fg=TEXTE, font=("Segoe UI", 20, "bold")).pack()
-        tk.Label(cadre, text="Mot de passe maître", bg=FOND, fg=TEXTE_DOUX,
-                 font=("Segoe UI", 10)).pack(pady=(10, 4))
-        champ = ttk.Entry(cadre, show="•", width=30, font=("Segoe UI", 11))
-        champ.pack()
-        champ.focus()
-        memoriser = tk.BooleanVar(value=True)
-        ttk.Checkbutton(cadre, text="Se souvenir sur ce PC (protégé par ta session Windows)",
-                        variable=memoriser).pack(pady=(8, 0))
-        info = tk.Label(cadre, text=message, bg=FOND, fg=ROUGE, font=("Segoe UI", 9))
-        info.pack(pady=(6, 0))
-        bouton = ttk.Button(cadre, text="Déverrouiller")
-        bouton.pack(pady=(8, 0))
+    def publiques(self):
+        return (self.catalogue or {}).get("applis", [])
 
-        def valider(_=None):
-            if not self.coffre:
-                info.config(text="Coffre introuvable : vérifie la connexion internet.")
-                return
-            bouton.config(state="disabled")
-            info.config(text="Vérification…", fg=TEXTE_DOUX)
-            mot = champ.get()
+    def trouver(self, cle):
+        genre, _, ident = cle.partition(":")
+        if genre == "p":
+            return next((a for a in self.publiques() if a["id"] == ident), None), False
+        if genre == "x" and self.prive is not None and ident.isdigit() and int(ident) < len(self.prive):
+            return self.prive[int(ident)], True
+        return None, False
 
-            def verifier():
-                try:
-                    donnees, cle = coffre.ouvrir(self.coffre, mot)
-                except coffre.MauvaisMotDePasse:
-                    self.after(0, lambda: self.ecran_verrou("Mot de passe incorrect."))
-                    return
-                if memoriser.get():
-                    coffre.memoriser_cle(cle, self.coffre["sel"])
-                self.prive = donnees.get("applis", [])
-                self.after(0, self.afficher_applis)
-            threading.Thread(target=verifier, daemon=True).start()
+    def etat(self):
+        self.pret.wait(15)
+        if self.prive is None:
+            return {"verrouille": True, "version": VERSION, "message": self.message}
+        publiques = []
+        for a in self.publiques():
+            genre = a.get("genre", "web")
+            carte = {"cle": "p:" + a["id"], "nom": a["nom"], "description": a.get("description", ""),
+                     "icone": a.get("icone"), "couleur": a.get("couleur"), "version": a.get("version"),
+                     "genre": genre, "taille": a.get("taille"), "partage": "%s/%s/" % (SITE, a["id"])}
+            if genre in ("windows", "windows-externe"):
+                dossier, version, commande = etat_appli(a)
+                carte.update(installable=True, dossier=bool(dossier), version_installee=version)
+                if a["id"] in self.installations:
+                    carte["action"] = "installation"
+                elif not commande:
+                    carte["action"] = "installer"
+                elif version and version_tuple(version) < version_tuple(a.get("version", "0")):
+                    carte["action"] = "maj"
+                else:
+                    carte["action"] = "ouvrir"
+            else:
+                carte["action"] = "ouvrir"
+            publiques.append(carte)
+        prive = []
+        for i, a in enumerate(self.prive):
+            type_ = a.get("type", "web")
+            existe = type_ == "web" or os.path.exists(a.get("cible", ""))
+            prive.append({"cle": "x:%d" % i, "nom": a.get("nom", "?"), "description": a.get("description", ""),
+                          "icone": a.get("icone"), "couleur": a.get("couleur"), "prive": True,
+                          "adresse": a.get("cible", "") if type_ == "web" else None,
+                          "action": "ouvrir" if existe else "introuvable"})
+        return {"verrouille": False, "version": VERSION, "hors_ligne": not self.en_ligne,
+                "publiques": publiques, "prive": prive}
 
-        champ.bind("<Return>", valider)
-        bouton.config(command=valider)
+    def deverrouiller(self, mdp, memoriser):
+        self.pret.wait(15)
+        if not self.coffre:
+            raise ValueError("Coffre introuvable : vérifie la connexion internet.")
+        donnees, cle = coffre.ouvrir(self.coffre, mdp)
+        if memoriser:
+            coffre.memoriser_cle(cle, self.coffre["sel"])
+        self.prive = donnees.get("applis", [])
+        self.message = ""
 
     def verrouiller(self):
         coffre.oublier_cle()
-        self.prive = []
-        self.ecran_verrou("Karapps est verrouillé sur ce PC.")
+        self.prive = None
+        self.message = "Karapps est verrouillé sur ce PC."
 
-    # ---------------------------------------------- tuiles
-    def afficher_applis(self):
-        self.vider()
-        self.images = []
-        toile = tk.Canvas(self.zone, bg=FOND, highlightthickness=0)
-        barre = tk.Scrollbar(self.zone, orient="vertical", command=toile.yview)
-        toile.configure(yscrollcommand=barre.set)
-        bas = tk.Frame(self.zone, bg=FOND)
-        bas.pack(fill="x", side="bottom", padx=16, pady=(4, 10))
-        barre.pack(side="right", fill="y")
-        toile.pack(side="left", fill="both", expand=True)
-        contenu = tk.Frame(toile, bg=FOND)
-        toile.create_window((0, 0), window=contenu, anchor="nw")
-        contenu.bind("<Configure>", lambda e: toile.configure(scrollregion=toile.bbox("all")))
-        self.bind_all("<MouseWheel>", lambda e: toile.yview_scroll(int(-e.delta / 120), "units"))
-
-        self.message = tk.Label(bas, text="", bg=FOND, fg=TEXTE_DOUX, font=("Segoe UI", 9), anchor="w")
-        self.message.pack(side="left", fill="x", expand=True)
-        for texte, action in (("Verrouiller", self.verrouiller),
-                              ("Site Karapps", lambda: webbrowser.open(SITE)),
-                              ("Actualiser", self.actualiser)):
-            tk.Button(bas, text=texte, command=action, relief="flat", bg="#dee2e6",
-                      activebackground="#ced4da", font=("Segoe UI", 9), padx=10, pady=3).pack(side="right", padx=(6, 0))
-
-        groupes = [("Mes applis", (self.catalogue or {}).get("applis", [])), ("Privé", self.prive)]
-        ligne = 0
-        for nom, applis in groupes:
-            if not applis:
-                continue
-            tk.Label(contenu, text=nom, bg=FOND, fg=TEXTE, font=("Segoe UI", 13, "bold"),
-                     anchor="w").grid(row=ligne, column=0, columnspan=COLONNES, sticky="w", padx=16, pady=(14, 4))
-            ligne += 1
-            for i, appli in enumerate(applis):
-                self.creer_tuile(contenu, appli).grid(row=ligne + i // COLONNES, column=i % COLONNES,
-                                                      padx=8, pady=6, sticky="nsew")
-            ligne += math.ceil(len(applis) / COLONNES)
-        if not self.catalogue:
-            tk.Label(contenu, text="Catalogue introuvable : vérifie la connexion internet puis « Actualiser ».",
-                     bg=FOND, fg=ROUGE).grid(row=ligne, column=0, columnspan=COLONNES, padx=16, pady=10)
-        self.ecrire("Karapps %s%s — clic : ouvrir ou installer · clic droit : plus d'options."
-                    % (VERSION, "" if self.en_ligne else " (hors ligne : dernière liste connue)"))
-        self.update_idletasks()
-        largeur = contenu.winfo_reqwidth() + 30
-        hauteur = min(contenu.winfo_reqheight() + 60, self.winfo_screenheight() - 120)
-        self.geometry("%dx%d" % (max(largeur, 860), max(hauteur, 460)))
-
-    def actualiser(self):
-        self.catalogue, self.en_ligne = telecharger_json("catalogue.json")
-        self.afficher_applis()
-
-    def ecrire(self, texte):
-        self.message.config(text=texte)
-
-    def creer_tuile(self, parent, appli):
-        genre = appli.get("genre") or appli.get("type", "web")
-        dossier, version, commande = (None, None, None)
-        etat, couleur_etat = appli.get("description", ""), TEXTE_DOUX
-        if genre in ("windows", "windows-externe"):
-            dossier, version, commande = etat_appli(appli)
-            if not commande:
-                etat, couleur_etat = "Pas installé sur ce PC — clic pour installer", ROUGE
-            elif version and version_tuple(version) < version_tuple(appli.get("version", "0")):
-                etat, couleur_etat = "Mise à jour %s disponible (clic droit)" % appli["version"], VERT
-        elif genre in ("fichier", "programme") and not os.path.exists(appli.get("cible", "")):
-            etat, couleur_etat = "Introuvable sur ce PC", ROUGE
-
-        tuile = tk.Frame(parent, bg=TUILE, width=270, height=90, cursor="hand2",
-                         highlightbackground="#dee2e6", highlightthickness=1)
-        tuile.grid_propagate(False)
-        icone = tk.Canvas(tuile, width=56, height=56, bg=TUILE, highlightthickness=0)
-        dessiner_icone(icone, appli, 56, self.images, grise=(couleur_etat == ROUGE))
-        icone.grid(row=0, column=0, rowspan=2, padx=(12, 10), pady=14)
-        nom = tk.Label(tuile, text=appli.get("nom", "?"), bg=TUILE, fg=TEXTE,
-                       font=("Segoe UI", 11, "bold"), anchor="w")
-        nom.grid(row=0, column=1, sticky="sw", pady=(12, 0))
-        detail = tk.Label(tuile, text=etat, bg=TUILE, fg=couleur_etat, font=("Segoe UI", 8),
-                          anchor="nw", justify="left", wraplength=180)
-        detail.grid(row=1, column=1, sticky="nw")
-        elements = (tuile, icone, nom, detail)
-
-        def ouvrir(_=None):
-            if genre in ("windows", "windows-externe"):
-                if commande:
-                    self.ecrire("Ouverture de « %s »…" % appli["nom"])
-                    try:
-                        lancer_commande(commande, dossier)
-                    except OSError as e:
-                        messagebox.showerror("Karapps", "Impossible d'ouvrir « %s ».\n\n%s" % (appli["nom"], e))
-                else:
-                    self.installer(appli)
-            elif genre == "web" and "id" in appli:
+    def ouvrir(self, cle):
+        appli, est_prive = self.trouver(cle)
+        if not appli:
+            raise ValueError("Appli inconnue.")
+        if not est_prive:
+            if appli.get("genre") == "web":
                 webbrowser.open("%s/%s/app.html" % (SITE, appli["id"]))
-            elif genre == "web":
-                webbrowser.open(appli.get("cible", ""))
-            elif genre == "programme":
-                subprocess.Popen('"%s" %s' % (appli["cible"], appli.get("arguments", "")),
-                                 cwd=appli.get("dossier") or os.path.dirname(appli["cible"]))
-            else:
-                try:
-                    os.startfile(appli.get("cible", ""))
-                except OSError as e:
-                    messagebox.showerror("Karapps", str(e))
-
-        def menu(evenement):
-            m = tk.Menu(self, tearoff=0)
-            m.add_command(label="Ouvrir", command=ouvrir)
-            if genre in ("windows", "windows-externe"):
-                m.add_command(label="Mettre à jour / réinstaller" if commande else "Installer",
-                              command=lambda: self.installer(appli, dossier))
-                if dossier:
-                    m.add_command(label="Ouvrir le dossier de l'appli", command=lambda: os.startfile(dossier))
-            if "id" in appli:
-                lien = "%s/%s/" % (SITE, appli["id"])
-                m.add_command(label="Copier le lien de partage", command=lambda: (
-                    self.clipboard_clear(), self.clipboard_append(lien),
-                    self.ecrire("Lien copié : " + lien)))
-            elif genre == "web":
-                m.add_command(label="Copier l'adresse", command=lambda: (
-                    self.clipboard_clear(), self.clipboard_append(appli.get("cible", "")),
-                    self.ecrire("Adresse copiée.")))
-            m.tk_popup(evenement.x_root, evenement.y_root)
-
-        for e in elements:
-            e.bind("<Enter>", lambda _e: [x.configure(bg=TUILE_SURVOL) for x in elements])
-            e.bind("<Leave>", lambda _e: [x.configure(bg=TUILE) for x in elements])
-            e.bind("<Button-1>", ouvrir)
-            e.bind("<Button-3>", menu)
-        return tuile
-
-    # ---------------------------------------------- installation
-    def installer(self, appli, dossier_actuel=None):
-        question = "Installer « %s » sur ce PC ?\n\nTaille : %s.\nL'installeur va être téléchargé depuis GitHub." % (
-            appli["nom"], appli.get("taille", "?"))
-        if dossier_actuel:
-            question = "Mettre à jour « %s » (version %s) ?" % (appli["nom"], appli.get("version"))
-        if not messagebox.askyesno("Karapps", question):
+                return
+            dossier, _, commande = etat_appli(appli)
+            if not commande:
+                raise ValueError("« %s » n'est pas installé sur ce PC." % appli["nom"])
+            lancer_commande(commande, dossier)
             return
-        nom_fichier = appli["id"] + "-installation.exe"
-        self.ecrire("Téléchargement de l'installeur de « %s »…" % appli["nom"])
+        type_ = appli.get("type", "web")
+        if type_ == "web":
+            webbrowser.open(appli.get("cible", ""))
+        elif type_ == "programme":
+            subprocess.Popen('"%s" %s' % (appli["cible"], appli.get("arguments", "")),
+                             cwd=appli.get("dossier") or os.path.dirname(appli["cible"]))
+        else:
+            os.startfile(appli.get("cible", ""))
+
+    def dossier(self, cle):
+        appli, est_prive = self.trouver(cle)
+        if appli and not est_prive:
+            dossier = etat_appli(appli)[0]
+            if dossier:
+                os.startfile(dossier)
+                return
+        raise ValueError("Dossier introuvable.")
+
+    def installer(self, cle):
+        appli, est_prive = self.trouver(cle)
+        if not appli or est_prive or appli.get("genre") not in ("windows", "windows-externe"):
+            raise ValueError("Cette appli ne s'installe pas.")
+        if appli["id"] in self.installations:
+            return
+        self.installations.add(appli["id"])
+        dossier_actuel = etat_appli(appli)[0]
 
         def travail():
+            nom_fichier = appli["id"] + "-installation.exe"
             chemin = os.path.join(tempfile.gettempdir(), nom_fichier)
             try:
                 urllib.request.urlretrieve(TELECHARGEMENTS + nom_fichier, chemin)
+                arguments = []
+                if appli.get("genre") == "windows":
+                    cible = dossier_actuel or os.path.join(RACINE, appli["id"])
+                    arguments = ["/SILENT", "/SUPPRESSMSGBOXES", "/DIR=" + cible]
+                subprocess.call([chemin] + arguments)
             except OSError as e:
-                self.after(0, lambda: messagebox.showerror("Karapps", "Téléchargement impossible :\n%s" % e))
-                return
-            arguments = []
-            if appli.get("genre") == "windows":
-                cible = dossier_actuel or os.path.join(RACINE, appli["id"])
-                arguments = ["/SILENT", "/SUPPRESSMSGBOXES", "/DIR=" + cible]
-            self.after(0, lambda: self.ecrire("Installation de « %s » en cours…" % appli["nom"]))
-            subprocess.call([chemin] + arguments)
-            self.after(0, self.afficher_applis)
+                ctypes.windll.user32.MessageBoxW(None, "Installation impossible de « %s » :\n%s" % (appli["nom"], e),
+                                                 "Karapps", 0x10)
+            finally:
+                self.installations.discard(appli["id"])
         threading.Thread(target=travail, daemon=True).start()
+
+    def actualiser(self):
+        self.pret.clear()
+        catalogue, en_ligne = telecharger_json("catalogue.json")
+        if catalogue:
+            self.catalogue, self.en_ligne = catalogue, en_ligne
+        self.pret.set()
+
+
+LANCEUR = None
+derniere_vie = time.time()
+
+
+# ------------------------------------------------------------------ serveur local
+class Gestion(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def envoyer(self, code, corps, type_="application/json; charset=utf-8"):
+        if not isinstance(corps, bytes):
+            corps = json.dumps(corps, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", type_)
+        self.send_header("Content-Length", str(len(corps)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
+        self.end_headers()
+        self.wfile.write(corps)
+
+    def autorise(self):
+        if self.headers.get("Host") != "127.0.0.1:%d" % PORT:
+            return False
+        return secrets.compare_digest(self.headers.get("X-Karapps", ""), JETON)
+
+    def do_GET(self):
+        global derniere_vie
+        chemin = self.path.split("?")[0]
+        if self.headers.get("Host") != "127.0.0.1:%d" % PORT:
+            return self.envoyer(403, {"erreur": "interdit"})
+        if chemin == "/":
+            with open(os.path.join(DOSSIER, "interface.html"), encoding="utf-8") as f:
+                page = f.read().replace("__JETON__", JETON)
+            return self.envoyer(200, page.encode("utf-8"), "text/html; charset=utf-8")
+        if chemin == "/api/vie":
+            derniere_vie = time.time()
+            return self.envoyer(200, b"karapps", "text/plain")
+        if chemin == "/api/etat":
+            if not self.autorise():
+                return self.envoyer(403, {"erreur": "interdit"})
+            derniere_vie = time.time()
+            return self.envoyer(200, LANCEUR.etat())
+        self.envoyer(404, {"erreur": "introuvable"})
+
+    def do_POST(self):
+        if not self.autorise():
+            return self.envoyer(403, {"erreur": "interdit"})
+        taille = int(self.headers.get("Content-Length") or 0)
+        try:
+            corps = json.loads(self.rfile.read(taille) or b"{}")
+        except ValueError:
+            corps = {}
+        action = self.path.split("?")[0].replace("/api/", "")
+        try:
+            if action == "deverrouiller":
+                LANCEUR.deverrouiller(corps.get("mdp", ""), bool(corps.get("memoriser")))
+            elif action == "verrouiller":
+                LANCEUR.verrouiller()
+            elif action == "ouvrir":
+                LANCEUR.ouvrir(corps.get("cle", ""))
+            elif action == "dossier":
+                LANCEUR.dossier(corps.get("cle", ""))
+            elif action == "installer":
+                LANCEUR.installer(corps.get("cle", ""))
+            elif action == "actualiser":
+                LANCEUR.actualiser()
+            elif action == "site":
+                webbrowser.open(SITE)
+            else:
+                return self.envoyer(404, {"erreur": "introuvable"})
+        except coffre.MauvaisMotDePasse:
+            return self.envoyer(400, {"erreur": "Mot de passe incorrect."})
+        except (ValueError, OSError) as e:
+            return self.envoyer(400, {"erreur": str(e)})
+        self.envoyer(200, {"ok": True})
+
+
+class Serveur(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+
+
+def navigateur():
+    candidats = [
+        os.path.expandvars(r"%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"),
+        os.path.expandvars(r"%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"),
+        os.path.expandvars(r"%ProgramFiles%\Google\Chrome\Application\chrome.exe"),
+        os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
+    ]
+    return next((c for c in candidats if os.path.isfile(c)), None)
+
+
+def ouvrir_fenetre():
+    exe = navigateur()
+    if not exe:
+        webbrowser.open(ADRESSE)
+        return None
+    os.makedirs(PROFIL_FENETRE, exist_ok=True)
+    return subprocess.Popen([exe, "--app=" + ADRESSE, "--user-data-dir=" + PROFIL_FENETRE, "--no-first-run",
+                             "--no-default-browser-check", "--window-size=1180,760"])
+
+
+def deja_lance():
+    try:
+        return urllib.request.urlopen(ADRESSE + "api/vie", timeout=2).read() == b"karapps"
+    except Exception:
+        return False
+
+
+def main():
+    global LANCEUR, derniere_vie
+    try:
+        serveur = Serveur(("127.0.0.1", PORT), Gestion)
+    except OSError:
+        if deja_lance():
+            ouvrir_fenetre()
+        else:
+            ctypes.windll.user32.MessageBoxW(None, "Le port %d est déjà utilisé : Karapps ne peut pas démarrer." % PORT,
+                                             "Karapps", 0x10)
+        return
+    LANCEUR = Lanceur()
+    threading.Thread(target=serveur.serve_forever, daemon=True).start()
+    fenetre = ouvrir_fenetre()
+    debut = time.time()
+    derniere_vie = time.time() + 60
+    while True:
+        time.sleep(2)
+        if fenetre is not None and fenetre.poll() is not None:
+            if time.time() - debut < 15:
+                fenetre = None  # Edge a confié la fenêtre à une instance déjà ouverte : on suit le signal de vie
+            else:
+                break
+        if fenetre is None and time.time() - derniere_vie > 150:
+            break
+    serveur.shutdown()
 
 
 if __name__ == "__main__":
-    Karapps().mainloop()
+    main()

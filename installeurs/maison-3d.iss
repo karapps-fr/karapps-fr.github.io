@@ -2,8 +2,8 @@
 [Setup]
 AppId=Karapps.maison-3d
 AppName=Maison 3D
-AppVersion=2.0
-AppVerName=Maison 3D 2.0
+AppVersion=2.0.1
+AppVerName=Maison 3D 2.0.1
 AppPublisher=Karapps
 AppPublisherURL=https://karapps-fr.github.io
 DefaultDirName={sd}\Karapps\maison-3d
