@@ -77,10 +77,10 @@
     {
       "id": "beatlab",
       "nom": "BeatLab",
-      "description": "Studio de beatmaking Hip-Hop, Dubstep, Électro : plus de 190 sons, séquenceur, pads clavier, export WAV. S'utilise directement dans le navigateur.",
+      "description": "Studio de beatmaking Hip-Hop, Dubstep, Électro : plus de 190 sons, séquenceur, pads clavier, export WAV, import des kits créés par Enlève voix. S'utilise directement dans le navigateur.",
       "icone": "BL",
       "couleur": "#5c940d",
-      "version": "1.0",
+      "version": "1.1",
       "genre": "web",
       "source_html": "D:\\Claude\\BeatLab\\beatlab.html"
     }

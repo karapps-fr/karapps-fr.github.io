@@ -9,7 +9,7 @@
 :root{
   --bg:#0b0d12; --panel:#12161e; --panel2:#181d27; --line:#232a37; --txt:#e6e9ef; --dim:#8a93a6;
   --acc:#c6ff3d; --acc2:#ff3d81; --acc3:#3dd9ff;
-  --kick:#ff5d5d; --snare:#ffb03d; --clap:#ffd93d; --hat:#3dd9ff; --perc:#7d8bff; --bass:#c6ff3d; --wob:#ff3d81; --syn:#b67dff; --fx:#3dffb0; --pad:#6fa8ff; --vox:#ff8ad8; --user:#ffffff;
+  --kick:#ff5d5d; --snare:#ffb03d; --clap:#ffd93d; --hat:#3dd9ff; --perc:#7d8bff; --bass:#c6ff3d; --wob:#ff3d81; --syn:#b67dff; --fx:#3dffb0; --pad:#6fa8ff; --vox:#ff8ad8; --loop:#ffa94d; --user:#ffffff;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Space Grotesk',system-ui,sans-serif;font-size:14px}
@@ -51,6 +51,12 @@ main{display:grid;grid-template-columns:310px 1fr;min-height:0}
 #libfoot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap}
 #drop{font-size:11px;color:var(--dim);width:100%;border:1px dashed var(--line);border-radius:8px;padding:8px;text-align:center}
 #drop.over{border-color:var(--acc);color:var(--acc)}
+#libfoot>#impbtn,#libfoot>#kitbtn{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:4px;padding-right:4px;font-size:12px}
+#kits{width:100%;display:flex;flex-direction:column;gap:3px;max-height:54px;overflow:auto}
+#kits:empty{display:none}
+#kits .kit{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
+#kits .kit span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kits .kit button{padding:2px 7px;font-size:11px}
 /* Sequencer */
 #seqwrap{display:flex;flex-direction:column;min-height:0}
 #seqbar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -171,9 +177,12 @@ main{display:grid;grid-template-columns:310px 1fr;min-height:0}
     <div class="chips" id="cchips"></div>
     <div id="list"></div>
     <div id="libfoot">
-      <button id="impbtn">📁 Importer mes samples</button>
+      <button id="impbtn" title="Importer mes propres sons (wav, mp3…)">📁 Mes sons</button>
+      <button id="kitbtn" title="Kit créé par l'appli Enlève voix (fichier « … - kit BeatLab.zip »)">🥁 Importer un kit</button>
       <input type="file" id="impfile" accept="audio/*" multiple hidden>
-      <div id="drop">Glissez vos fichiers audio ici (wav, mp3, ogg…)</div>
+      <input type="file" id="kitfile" accept=".zip" multiple hidden>
+      <div id="drop">Glissez ici des sons ou un kit (.zip)</div>
+      <div id="kits"></div>
     </div>
   </aside>
 
@@ -344,8 +353,8 @@ const G={
 };
 
 /* --------- Catalogue --------- */
-const CATS=['Kicks','Snares','Claps','Hats & Cymbales','Percus','808 & Basses','Wobbles & Growls','Synthés','Pads & Ambiances','Voix & Chops','FX','Mes samples'];
-const CATCOL={'Kicks':'--kick','Snares':'--snare','Claps':'--clap','Hats & Cymbales':'--hat','Percus':'--perc','808 & Basses':'--bass','Wobbles & Growls':'--wob','Synthés':'--syn','FX':'--fx','Pads & Ambiances':'--pad','Voix & Chops':'--vox','Mes samples':'--user'};
+const CATS=['Kicks','Snares','Claps','Hats & Cymbales','Percus','808 & Basses','Wobbles & Growls','Synthés','Pads & Ambiances','Voix & Chops','FX','Boucles','Mes samples'];
+const CATCOL={'Kicks':'--kick','Snares':'--snare','Claps':'--clap','Hats & Cymbales':'--hat','Percus':'--perc','808 & Basses':'--bass','Wobbles & Growls':'--wob','Synthés':'--syn','FX':'--fx','Pads & Ambiances':'--pad','Voix & Chops':'--vox','Boucles':'--loop','Mes samples':'--user'};
 const GEN={hiphop:'Hip-Hop',dubstep:'Dubstep',electro:'Électro'};
 const H='hiphop',D='dubstep',E='electro';
 const L=(id,name,cat,g,f,gain)=>({id,name,cat,g,f,gain});
@@ -743,18 +752,19 @@ function renderChips(){
   const gc=$('#gchips');gc.innerHTML='';
   [['all','Tous genres'],...Object.entries(GEN)].forEach(([k,v])=>{const b=el('button','chip'+(fGen===k?' on':''),v);b.onclick=()=>{fGen=k;renderChips();renderList();};gc.appendChild(b);});
   const cc=$('#cchips');cc.innerHTML='';
-  ['all','fav',...CATS].forEach(k=>{if(k==='Mes samples'&&!LIB.some(s=>s.cat===k))return;
-    const b=el('button','chip'+(fCat===k?' on':''),k==='all'?'Toutes':k==='fav'?'★ Favoris':k);b.onclick=()=>{fCat=k;renderChips();renderList();};cc.appendChild(b);});
+  const kitsLa=LIB.some(s=>s.kit);
+  ['all','fav',...(kitsLa?['kits']:[]),...CATS].forEach(k=>{if((k==='Mes samples'||k==='Boucles')&&!LIB.some(s=>s.cat===k))return;
+    const b=el('button','chip'+(fCat===k?' on':''),k==='all'?'Toutes':k==='fav'?'★ Favoris':k==='kits'?'🥁 Mes kits':k);b.onclick=()=>{fCat=k;renderChips();renderList();};cc.appendChild(b);});
 }
 function renderList(){
   const L=$('#list');L.innerHTML='';
-  const items=LIB.filter(s=>(fGen==='all'||s.g.includes(fGen))&&(fCat==='all'||(fCat==='fav'?FAV.has(s.id):s.cat===fCat))&&(!fq||(s.name+' '+s.cat).toLowerCase().includes(fq)));
+  const items=LIB.filter(s=>(fGen==='all'||s.g.includes(fGen))&&(fCat==='all'||(fCat==='fav'?FAV.has(s.id):fCat==='kits'?!!s.kit:s.cat===fCat))&&(!fq||(s.name+' '+s.cat+' '+(s.kit||'')).toLowerCase().includes(fq)));
   $('#libcount').textContent=items.length+' / '+LIB.length;
   if(!items.length){L.appendChild(el('div','note',fCat==='fav'?'Aucun favori : cliquez sur ☆ à côté d\'un son.':'Aucun son ne correspond.'));return;}
   for(const s of items){
     const it=el('div','item'+(selLib===s.id?' playing':''));it.draggable=true;
     it.innerHTML=`<span class="dot" style="background:${cssv(CATCOL[s.cat])}"></span>
-      <div class="nm"><div>${s.name}</div><div>${s.cat} · ${s.g.map(x=>GEN[x]).join(', ')}</div></div>`;
+      <div class="nm"><div>${s.name}</div><div>${s.cat} · ${s.kit?'🥁 '+s.kit:s.g.map(x=>GEN[x]).join(', ')}</div></div>`;
     const pb=el('button','','▶');pb.title='Écouter';pb.onclick=e=>{e.stopPropagation();preview(s.id);};
     const rb=el('button','','⇄');rb.title='Remplacer le son de la piste sélectionnée';rb.onclick=e=>{e.stopPropagation();replaceSel(s.id);};
     const ab=el('button','','+');ab.title='Ajouter comme nouvelle piste';ab.onclick=e=>{e.stopPropagation();addTrack(s.id);};
@@ -789,6 +799,76 @@ async function importFiles(files){
     }catch(e){toast('Format non lu : '+f.name);}
   }
   fCat='Mes samples';renderChips();renderList();
+}
+
+/* ---- Kits BeatLab (créés par l'appli « Enlève voix ») ----
+   Un kit = fichier .zip : kit.json (sons, catégories, tempo, rythme) + sons/*.wav.
+   Les kits importés sont gardés dans le navigateur (IndexedDB) : ils restent dans la bibliothèque. */
+const KIT_DB='beatlab.kits';
+function kitDb(){return new Promise((ok,ko)=>{const r=indexedDB.open(KIT_DB,1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('kits',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);});}
+async function kitTx(mode,fn){const db=await kitDb();return new Promise((ok,ko)=>{const tx=db.transaction('kits',mode);const st=tx.objectStore('kits');
+  const r=fn(st);tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>ko(tx.error);});}
+async function lireZip(buf){
+  const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65600);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break;}
+  if(e<0)throw new Error('pas un zip');
+  const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const fichiers={};const dec=new TextDecoder();
+  for(let k=0;k<n;k++){
+    if(v.getUint32(p,true)!==0x02014b50)throw new Error('zip abîmé');
+    const methode=v.getUint16(p+10,true),taille=v.getUint32(p+20,true),ln=v.getUint16(p+28,true),lx=v.getUint16(p+30,true),lc=v.getUint16(p+32,true),loc=v.getUint32(p+42,true);
+    const nom=dec.decode(u8.subarray(p+46,p+46+ln));p+=46+ln+lx+lc;
+    const debut=loc+30+v.getUint16(loc+26,true)+v.getUint16(loc+28,true);let d=u8.slice(debut,debut+taille);
+    if(methode===8)d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else if(methode!==0)continue;
+    fichiers[nom]=d;}
+  return fichiers;}
+const kitSlug=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'kit';
+const kitCourt=t=>t.replace(/\s*[\[(].*$/,'').trim().slice(0,32)||t.slice(0,32);
+function kitDansBiblio(kit){
+  for(const x of kit.samples){const id='k_'+kit.id+'_'+x.id;
+    const e={id,name:x.nom,cat:CATS.includes(x.categorie)?x.categorie:'Mes samples',g:['hiphop','dubstep','electro'],kit:kitCourt(kit.titre),kitId:kit.id,data:{chans:x.chans,sr:x.sr}};
+    const i=LIB.findIndex(s=>s.id===id);if(i>=0)LIB[i]=e;else LIB.push(e);LIB_MAP[id]=e;SAMPLE_CACHE.delete(id);if(live)live.buffers.delete(id);}}
+function kitRythme(kit){
+  const o=JSON.parse(JSON.stringify(kit.projet));o.tracks=(o.tracks||[]).map(t=>({...t,sample:'k_'+kit.id+'_'+t.sample}));
+  applyProject(deserialize(o));state.tracks.forEach(t=>{const x=LIB_MAP[t.sample];if(x)t.name=x.name;});renderSeq();renderEditor();}
+async function importKit(fichier){
+  try{
+    const zip=await lireZip(await fichier.arrayBuffer());
+    if(!zip['kit.json'])throw new Error('kit.json manquant');
+    const j=JSON.parse(new TextDecoder().decode(zip['kit.json']));
+    if(j.format!=='beatlab-kit')throw new Error('format inconnu');
+    toast('Lecture du kit…');
+    const oc=new OfflineAudioContext(1,1,44100);const samples=[];
+    for(const x of j.samples||[]){const d=zip[x.fichier];if(!d)continue;
+      try{const b=await oc.decodeAudioData(d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength));
+        const chans=[];for(let i=0;i<Math.min(2,b.numberOfChannels);i++)chans.push(new Float32Array(b.getChannelData(i)));
+        samples.push({id:x.id,nom:x.nom,categorie:x.categorie,sr:b.sampleRate,chans});}catch(e){}}
+    if(!samples.length)throw new Error('aucun son lisible');
+    const kit={id:kitSlug(j.titre||fichier.name),titre:j.titre||fichier.name.replace(/\.zip$/i,''),bpm:j.bpm,projet:j.projet,samples,date:Date.now()};
+    try{await kitTx('readwrite',st=>st.put(kit));}catch(e){toast('Kit chargé, mais le navigateur refuse de le garder');}
+    kitDansBiblio(kit);fCat='kits';renderChips();renderList();renderKits();
+    const vide=!state.tracks.some(t=>t.steps.some(s=>s.on));
+    if(kit.projet&&(vide||confirm('Kit « '+kitCourt(kit.titre)+' » importé ('+samples.length+' sons).\n\nCharger aussi son rythme ('+(kit.bpm||'?')+' BPM) ? Le beat en cours sera remplacé.')))
+      kitRythme(kit);
+    toast('Kit importé : '+samples.length+' sons'+(kit.bpm?' · '+kit.bpm+' BPM':''));
+  }catch(e){toast('Ce fichier n\'est pas un kit BeatLab ('+e.message+')');}
+}
+async function renderKits(){
+  const K=$('#kits');K.innerHTML='';let kits=[];
+  try{kits=await kitTx('readonly',st=>st.getAll())||[];}catch(e){return;}
+  kits.sort((a,b)=>b.date-a.date).forEach(kit=>{const r=el('div','kit');r.appendChild(el('span','','🥁 '+kitCourt(kit.titre)));r.title=kit.titre;
+    const rb=el('button','','Rythme');rb.title='Charger le rythme du kit ('+(kit.bpm||'?')+' BPM)';rb.onclick=()=>{kitRythme(kit);toast('Rythme du kit chargé');};
+    const db=el('button','','✕');db.title='Retirer ce kit de la bibliothèque';
+    db.onclick=async()=>{if(!confirm('Retirer le kit « '+kitCourt(kit.titre)+' » de la bibliothèque ?'))return;
+      await kitTx('readwrite',st=>st.delete(kit.id));
+      for(let i=LIB.length-1;i>=0;i--)if(LIB[i].kitId===kit.id){delete LIB_MAP[LIB[i].id];LIB.splice(i,1);}
+      state.tracks=state.tracks.filter(t=>LIB_MAP[t.sample]);if(fCat==='kits'&&!LIB.some(s=>s.kit))fCat='all';
+      renderChips();renderList();renderSeq();renderEditor();renderKits();toast('Kit retiré');};
+    if(kit.projet)r.appendChild(rb);r.appendChild(db);K.appendChild(r);});
+}
+async function chargerKits(){
+  try{const kits=await kitTx('readonly',st=>st.getAll())||[];kits.forEach(kitDansBiblio);if(kits.length){renderChips();renderList();}renderKits();}catch(e){}
 }
 
 /* ---- Grille ---- */
@@ -1089,10 +1169,14 @@ $('#mvol').oninput=()=>{state.master=$('#mvol').value/100;if(live)live.master.ga
 $('#search').oninput=()=>{fq=$('#search').value.trim().toLowerCase();renderList();};
 $('#impbtn').onclick=()=>$('#impfile').click();
 $('#impfile').onchange=e=>{importFiles([...e.target.files]);e.target.value='';};
+$('#kitbtn').onclick=()=>$('#kitfile').click();
+$('#kitfile').onchange=async e=>{for(const f of [...e.target.files])await importKit(f);e.target.value='';};
+async function deposer(files){const zips=files.filter(f=>/\.zip$/i.test(f.name));for(const f of zips)await importKit(f);
+  const sons=files.filter(f=>!/\.zip$/i.test(f.name));if(sons.length)importFiles(sons);}
 const dz=$('#lib');
 dz.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();$('#drop').classList.add('over');}});
 dz.addEventListener('dragleave',()=>$('#drop').classList.remove('over'));
-dz.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();$('#drop').classList.remove('over');importFiles([...e.dataTransfer.files]);}});
+dz.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();$('#drop').classList.remove('over');deposer([...e.dataTransfer.files]);}});
 $('#clearall').onclick=()=>{state.tracks.forEach(t=>t.steps=emptySteps());renderSeq();drawLanes();};
 $('#addsel').onclick=()=>{if(selLib)addTrack(selLib);else toast('Cliquez d\'abord sur un son dans la bibliothèque');};
 const ps=$('#preset');Object.keys(PRESETS).forEach(n=>ps.appendChild(el('option','',n)));ps.onchange=()=>loadPreset(ps.value);
@@ -1100,6 +1184,7 @@ window.addEventListener('resize',()=>{fitCells();drawLanes();drawWave();});
 
 renderChips();renderList();
 applyProject(PRESETS['Boom Bap (90)']());
+chargerKits();
 requestAnimationFrame(frame);
 </script>
 </body>
