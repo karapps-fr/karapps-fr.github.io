@@ -71,6 +71,46 @@
    "taille": "environ 20 Mo une fois installé"
   },
   {
+   "id": "bac-a-sable",
+   "nom": "Bac à sable et VM",
+   "description": "Tester un logiciel sans risque : bac à sable Windows jetable (tout s'efface à la fermeture) ou machines virtuelles Hyper-V permanentes avec points de reprise. Windows Pro nécessaire.",
+   "icone": "BS",
+   "couleur": "#2e8b57",
+   "version": "1.0",
+   "genre": "windows",
+   "lancer": {
+    "fichier": "Lancer-Tout.bat"
+   },
+   "taille": "moins de 1 Mo"
+  },
+  {
+   "id": "grand-menage",
+   "nom": "Grand Ménage",
+   "description": "Faire le tri sur le PC : programmes, services, démarrage, avec une note de risque pour chaque élément, et un bilan de sécurité de Windows. Demande les droits administrateur.",
+   "icone": "GM",
+   "couleur": "#c92a2a",
+   "version": "1.0",
+   "genre": "windows",
+   "lancer": {
+    "fichier": "Lancer-GrandMenage.bat"
+   },
+   "taille": "moins de 1 Mo"
+  },
+  {
+   "id": "mon-coffre",
+   "nom": "Mon Coffre",
+   "description": "Gestionnaire de mots de passe : coffre chiffré au format KeePass (.kdbx), lisible aussi sur téléphone, avec sauvegardes automatiques.",
+   "icone": "MC",
+   "couleur": "#5f3dc4",
+   "version": "1.0",
+   "genre": "windows",
+   "lancer": {
+    "programme": "env\\Scripts\\pythonw.exe",
+    "arguments": "mon_coffre.pyw"
+   },
+   "taille": "environ 60 Mo une fois installé"
+  },
+  {
    "id": "beatlab",
    "nom": "BeatLab",
    "description": "Studio de beatmaking Hip-Hop, Dubstep, Électro : plus de 190 sons, séquenceur, pads clavier, export WAV, import des kits créés par Enlève voix. S'utilise directement dans le navigateur.",

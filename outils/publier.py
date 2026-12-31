@@ -4,6 +4,9 @@
   python outils\\publier.py                 tout : copie des applis, installeurs, site, GitHub
   python outils\\publier.py --local         prépare tout sans rien envoyer sur GitHub
   python outils\\publier.py --site          met seulement le site à jour (pas d'installeurs)
+  python outils\\publier.py --seulement a,b  ne copie et ne refait que ces applis ; les autres gardent leur
+                                            code du depot et leur installeur de la derniere release (utile
+                                            sur un PC dont les dossiers de travail ne sont pas a jour)
 
 Étapes :
  1. copie chaque appli de son dossier de travail (D:\\Claude\\...) vers apps\\<id>
@@ -19,6 +22,7 @@ import os
 import shutil
 import subprocess
 import sys
+import urllib.request
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(RACINE, "docs")
@@ -53,9 +57,11 @@ def nom_composant(identifiant):
 
 
 # ------------------------------------------------------------------ 1. copie des applis
-def copier_applis(catalogue):
+def copier_applis(catalogue, seulement=None):
     etape("Copie des applis")
     for appli in catalogue["applis"]:
+        if seulement and appli["id"] not in seulement:
+            continue
         if appli["genre"] == "windows":
             cible = os.path.join(RACINE, "apps", appli["id"])
             commande = ["robocopy", appli["source"], cible, "/MIR", "/NFL", "/NDL", "/NJH", "/NJS", "/NP",
@@ -217,7 +223,7 @@ def iss_karapps(catalogue):
     return "\n".join(lignes) + "\n"
 
 
-def fabriquer_installeurs(catalogue):
+def fabriquer_installeurs(catalogue, seulement=None):
     etape("Fabrication des installeurs")
     os.makedirs(INSTALLEURS, exist_ok=True)
     if os.path.isdir(BUILD):
@@ -229,7 +235,8 @@ def fabriquer_installeurs(catalogue):
             chemin = os.path.join(INSTALLEURS, appli["id"] + ".iss")
             with open(chemin, "w", encoding="utf-8-sig") as f:
                 f.write(iss_appli(appli))
-            fichiers.append(chemin)
+            if not seulement or appli["id"] in seulement:
+                fichiers.append(chemin)
     chemin = os.path.join(INSTALLEURS, "karapps.iss")
     with open(chemin, "w", encoding="utf-8-sig") as f:
         f.write(iss_karapps(catalogue))
@@ -237,7 +244,13 @@ def fabriquer_installeurs(catalogue):
     for chemin in fichiers:
         lancer([ISCC, "/Q", chemin])
     for appli in catalogue["applis"]:
-        if appli["genre"] == "windows-externe":
+        if seulement and appli["id"] not in seulement:
+            if appli["genre"] != "web":  # reprend l'installeur deja publie
+                nom = appli["id"] + "-installation.exe"
+                print("  reprise de " + nom, flush=True)
+                urllib.request.urlretrieve("https://github.com/%s/releases/latest/download/%s"
+                                           % (catalogue["depot"], nom), os.path.join(BUILD, nom))
+        elif appli["genre"] == "windows-externe":
             lancer([ISCC, "/Q", "/DVersion=" + appli["version"], "/O" + BUILD, "/F" + appli["id"] + "-installation",
                     appli["script_inno"]])
     for nom in sorted(os.listdir(BUILD)):
@@ -322,7 +335,7 @@ def envoyer(catalogue, avec_installeurs):
 
 
 EXTENSIONS_INTERDITES = (".mp4", ".mp3", ".wav", ".mkv", ".webm", ".m4a", ".flac", ".mov", ".avi",
-                         ".jpg", ".jpeg", ".png", ".log")
+                         ".jpg", ".jpeg", ".png", ".log", ".kdbx")
 TAILLE_MAX_MO = {"karash-boost-installation.exe": 120}  # les autres installeurs : 20 Mo maximum
 
 
@@ -348,7 +361,14 @@ def garde_fou_tailles():
 def main():
     arguments = sys.argv[1:]
     catalogue = lire_catalogue()
-    copier_applis(catalogue)
+    seulement = None
+    if "--seulement" in arguments:
+        position = arguments.index("--seulement") + 1
+        seulement = arguments[position].split(",") if position < len(arguments) else []
+        inconnues = set(seulement) - {a["id"] for a in catalogue["applis"]}
+        if not seulement or inconnues:
+            raise SystemExit("--seulement : indiquer des applis du catalogue. Inconnu : " + ", ".join(inconnues))
+    copier_applis(catalogue, seulement)
     garde_fou_fichiers()
     generer_site(catalogue)
     if not os.path.exists(os.path.join(DOCS, "coffre.json")):
@@ -356,7 +376,7 @@ def main():
               "le mot de passe maître.")
     installeurs = "--site" not in arguments
     if installeurs:
-        fabriquer_installeurs(catalogue)
+        fabriquer_installeurs(catalogue, seulement)
         garde_fou_tailles()
     if "--local" not in arguments:
         envoyer(catalogue, installeurs)

@@ -16,6 +16,9 @@ Chaque appli a sa page publique, avec son propre installeur :
 | Trouve Caméra | https://karapps-fr.github.io/trouve-camera/ |
 | Karash Boost | https://karapps-fr.github.io/karash-boost/ |
 | Maison 3D | https://karapps-fr.github.io/maison-3d/ |
+| Bac à sable et VM | https://karapps-fr.github.io/bac-a-sable/ |
+| Grand Ménage | https://karapps-fr.github.io/grand-menage/ |
+| Mon Coffre | https://karapps-fr.github.io/mon-coffre/ |
 | BeatLab (dans le navigateur) | https://karapps-fr.github.io/beatlab/ |
 
 Dans le lanceur : clic droit sur une tuile → « Copier le lien de partage ».
@@ -39,6 +42,8 @@ Sur le site : bouton « Partager » de la tuile.
 ## Mises à jour (sur le PC de développement)
 - Modifier une appli dans son dossier de travail (`D:\Claude\...`), augmenter sa `version` dans `catalogue.json`,
   puis lancer `python outils\publier.py`. Les installeurs, le site et la « release » GitHub sont refaits.
+- Sur un PC dont les dossiers de travail ne sont pas tous à jour : `python outils\publier.py --seulement id1,id2`.
+  Seules ces applis sont recopiées et refaites, les autres gardent leur version publiée.
 - Sur les autres PC, la tuile affiche « Mise à jour disponible » : clic droit → « Mettre à jour ».
 - Changer le mot de passe ou la liste privée : modifier `prive\prive.json` (reste sur le PC), lancer
   `outils\coffre.pyw`, puis `python outils\publier.py --site`.
@@ -54,6 +59,8 @@ Sur le site : bouton « Partager » de la tuile.
 | `outils/` | `publier.py` (publication) et `coffre.pyw` (mot de passe maître) |
 
 ## Historique des versions
+- **31/12/2026** : ajout de Bac à sable et VM 1.0, Grand Ménage 1.0 et Mon Coffre 1.0.
+  `publier.py --seulement` pour ne publier que certaines applis.
 - **2.1 — 06/12/2026** : nouveau design sombre « cartes détaillées » (menu Mes applis / Privé / Mises à jour,
   recherche, bouton d'action sur chaque carte). Le lanceur et le site utilisent la même page
   (`lanceur/interface.html`) ; le lanceur l'affiche dans une fenêtre Edge via un petit serveur local protégé

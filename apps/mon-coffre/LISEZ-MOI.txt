@@ -1,0 +1,19 @@
+MON COFFRE - gestionnaire de mots de passe (format KeePass .kdbx)
+
+Sur un PC : lancer installer.bat une fois, puis mon_coffre.pyw.
+
+Sur le telephone :
+  Android : KeePassDX        iPhone : KeePassium ou Strongbox
+  Dans l'application, ouvrir MonCoffre.kdbx depuis Google Drive.
+
+Pour ne jamais perdre :
+  1. Mot de passe maitre ecrit sur papier, range en lieu sur.
+  2. Coffre dans Google Drive (synchronisation PC / telephone).
+  3. Sauvegardes automatiques : Documents\Mon Coffre - sauvegardes (60 dernieres).
+  4. De temps en temps, bouton "Copie de secours" vers une cle USB.
+
+Restaurer : "Ouvrir un autre coffre" et choisir une sauvegarde
+(la copier ensuite dans le Drive sous le nom MonCoffre.kdbx).
+
+Eviter de modifier en meme temps sur le PC et sur le telephone :
+attendre que la synchronisation soit faite.

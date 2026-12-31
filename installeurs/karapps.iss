@@ -34,6 +34,9 @@ Name: "enleve_voix"; Description: "Enlève voix — environ 4 Go une fois instal
 Name: "trouve_camera"; Description: "Trouve Caméra — moins de 1 Mo"
 Name: "karash_boost"; Description: "Karash Boost — environ 70 Mo"
 Name: "maison_3d"; Description: "Maison 3D — environ 20 Mo une fois installé"
+Name: "bac_a_sable"; Description: "Bac à sable et VM — moins de 1 Mo"
+Name: "grand_menage"; Description: "Grand Ménage — moins de 1 Mo"
+Name: "mon_coffre"; Description: "Mon Coffre — environ 60 Mo une fois installé"
 
 [Tasks]
 Name: "bureau"; Description: "Créer le raccourci Karapps sur le Bureau"
@@ -93,6 +96,18 @@ begin
     PageTelechargement.Add('https://github.com/karapps-fr/karapps-fr.github.io/releases/latest/download/maison-3d-installation.exe', 'maison-3d-installation.exe', '');
     Nombre := Nombre + 1;
   end;
+  if WizardIsComponentSelected('bac_a_sable') then begin
+    PageTelechargement.Add('https://github.com/karapps-fr/karapps-fr.github.io/releases/latest/download/bac-a-sable-installation.exe', 'bac-a-sable-installation.exe', '');
+    Nombre := Nombre + 1;
+  end;
+  if WizardIsComponentSelected('grand_menage') then begin
+    PageTelechargement.Add('https://github.com/karapps-fr/karapps-fr.github.io/releases/latest/download/grand-menage-installation.exe', 'grand-menage-installation.exe', '');
+    Nombre := Nombre + 1;
+  end;
+  if WizardIsComponentSelected('mon_coffre') then begin
+    PageTelechargement.Add('https://github.com/karapps-fr/karapps-fr.github.io/releases/latest/download/mon-coffre-installation.exe', 'mon-coffre-installation.exe', '');
+    Nombre := Nombre + 1;
+  end;
   if Nombre = 0 then exit;
   PageTelechargement.Show;
   try
@@ -130,5 +145,17 @@ begin
   if WizardIsComponentSelected('maison_3d') then begin
     WizardForm.StatusLabel.Caption := 'Installation de Maison 3D…';
     ShellExec('', ExpandConstant('{tmp}\maison-3d-installation.exe'), '/SILENT /SUPPRESSMSGBOXES /DIR="' + ExpandConstant('{app}\maison-3d') + '"', '', SW_SHOW, ewWaitUntilTerminated, Code);
+  end;
+  if WizardIsComponentSelected('bac_a_sable') then begin
+    WizardForm.StatusLabel.Caption := 'Installation de Bac à sable et VM…';
+    ShellExec('', ExpandConstant('{tmp}\bac-a-sable-installation.exe'), '/SILENT /SUPPRESSMSGBOXES /DIR="' + ExpandConstant('{app}\bac-a-sable') + '"', '', SW_SHOW, ewWaitUntilTerminated, Code);
+  end;
+  if WizardIsComponentSelected('grand_menage') then begin
+    WizardForm.StatusLabel.Caption := 'Installation de Grand Ménage…';
+    ShellExec('', ExpandConstant('{tmp}\grand-menage-installation.exe'), '/SILENT /SUPPRESSMSGBOXES /DIR="' + ExpandConstant('{app}\grand-menage') + '"', '', SW_SHOW, ewWaitUntilTerminated, Code);
+  end;
+  if WizardIsComponentSelected('mon_coffre') then begin
+    WizardForm.StatusLabel.Caption := 'Installation de Mon Coffre…';
+    ShellExec('', ExpandConstant('{tmp}\mon-coffre-installation.exe'), '/SILENT /SUPPRESSMSGBOXES /DIR="' + ExpandConstant('{app}\mon-coffre') + '"', '', SW_SHOW, ewWaitUntilTerminated, Code);
   end;
 end;
